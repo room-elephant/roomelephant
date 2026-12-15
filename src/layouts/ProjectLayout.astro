@@ -38,25 +38,70 @@ const facts: { k: string; v: string; href?: string }[] = [
 	...(repo ? [{ k: 'Last commit', v: relative(repo.pushedAt) }] : []),
 	...(repo?.license ? [{ k: 'License', v: repo.license }] : []),
 ];
-const buttons = [...(repoUrl ? [{ label: 'GitHub', url: repoUrl }] : []), ...data.links];
+// Pitch buttons: the product's own links first (store, Docker…), then GitHub.
+const actions = [...data.links, ...(repoUrl ? [{ label: 'GitHub', url: repoUrl }] : [])];
 const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
+const hasVisual = !!(data.screenshot || data.quickstart);
 ---
 
-<BaseLayout title={data.title} description={data.description} image={data.cover ?? data.logo}>
-	<article class="container page">
-		<header class="head">
-			<p class="meta crumb"><a href="/projects/">Projects</a> / {data.title}</p>
-			<div class="title-row">
-				{data.logo && <Image class="logo" src={data.logo} alt="" width={72} height={72} />}
-				<h1>{data.title}</h1>
-				<StatusBadge status={data.status} />
+<BaseLayout title={data.title} description={data.tagline ?? data.description} image={data.screenshot ?? data.cover ?? data.logo}>
+	<article class="container">
+		<header class:list={['hero', { split: hasVisual }]}>
+			<div class="pitch">
+				<p class="meta crumb"><a href="/projects/">Projects</a> / {data.title}</p>
+				<div class="title-row">
+					{data.logo && <Image class="logo" src={data.logo} alt="" width={72} height={72} />}
+					<h1>{data.title}</h1>
+					<StatusBadge status={data.status} />
+				</div>
+				{data.tagline && <p class="tagline">{data.tagline}</p>}
+				<p class="dek">{data.description}</p>
+				{
+					actions.length > 0 && (
+						<div class="actions">
+							{actions.map((a, i) => (
+								<a class:list={['btn', { primary: i === 0 }]} href={a.url}>
+									{a.label}
+								</a>
+							))}
+						</div>
+					)
+				}
 			</div>
-			<p class="dek">{data.description}</p>
-			<p class="meta">Started <FormattedDate date={data.started} format="month" /></p>
+			{
+				data.screenshot ? (
+					<Image class="shot" src={data.screenshot} alt={`${data.title} screenshot`} width={1200} />
+				) : (
+					data.quickstart && (
+						<div class="quick">
+							<p class="eyebrow">{data.quickstart.label}</p>
+							<pre data-copy><code>{data.quickstart.code}</code></pre>
+						</div>
+					)
+				)
+			}
 		</header>
 
-		<div class="body">
-				{data.cover && <Image class="cover" src={data.cover} alt="" width={1200} />}
+		{
+			data.features.length > 0 && (
+				<section class="features" aria-labelledby="features-title">
+					<h2 id="features-title" class="eyebrow">Why {data.title}</h2>
+					<ul>
+						{data.features.map((f) => (
+							<li>
+								<h3>{f.title}</h3>
+								<p>{f.text}</p>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		{data.cover && <Image class="cover" src={data.cover} alt="" width={1200} />}
+
+		<div class="page">
+			<div class="body">
 				<div class="prose">
 					<slot />
 				</div>
@@ -65,7 +110,7 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 					devlog.length > 0 && (
 						<section class="devlog" aria-labelledby="devlog">
 							<h2 id="devlog">Devlog</h2>
-							<p class="meta">Every post about {data.title}, newest first.</p>
+							<p class="meta">How {data.title} was built and how it changed, newest first.</p>
 							<ol>
 								{devlog.map((p) => (
 									<li>
@@ -81,9 +126,9 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 					<TagList tags={data.tags} />
 					<Comments />
 				</div>
-		</div>
+			</div>
 
-		<aside>
+			<aside>
 				<section class="facts" aria-labelledby="facts-title">
 					<h2 id="facts-title" class="eyebrow">Fact sheet</h2>
 					<dl>
@@ -95,40 +140,103 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 								</div>
 							))
 						}
+						<div>
+							<dt>Started</dt>
+							<dd><FormattedDate date={data.started} format="month" /></dd>
+						</div>
 					</dl>
-					{
-						buttons.length > 0 && (
-							<div class="buttons">
-								{buttons.map((b, i) => (
-									<a class:list={['btn', { primary: i === 0 }]} href={b.url}>
-										{b.label}
-									</a>
-								))}
-							</div>
-						)
-					}
 					{repo && <p class="note">GitHub figures as of the last site build.</p>}
 				</section>
 				<div class="sticky"><TableOfContents headings={headings} extra={extraToc} /></div>
-		</aside>
+			</aside>
+		</div>
 	</article>
 </BaseLayout>
 
 <style>
-	/* Two columns from the top: title and article on the left, fact sheet on the right. */
+	/* ---------- Pitch ---------- */
+	.hero {
+		padding: 36px 0 48px;
+	}
+	.hero.split {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		align-items: center;
+		gap: 40px 56px;
+	}
+	.pitch {
+		max-width: 760px;
+	}
+	.tagline {
+		margin: 18px 0 0;
+		font-family: var(--font-display);
+		font-size: clamp(24px, 3vw, 32px);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		color: var(--ink);
+		text-wrap: balance;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 24px;
+	}
+	.shot {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 10px;
+		border: 1px solid var(--line);
+		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+	}
+	.quick {
+		padding: 22px;
+		border-radius: 10px;
+		background: var(--surface);
+	}
+	.quick pre {
+		margin: 12px 0 0;
+		padding: 16px 18px;
+		border-radius: 8px;
+		background: #161b18;
+		color: #e8ece9;
+		font: 14px/1.6 var(--font-mono);
+		overflow-x: auto;
+	}
+	.features {
+		padding: 32px 0 48px;
+		border-top: 1px solid var(--line-strong);
+	}
+	.features ul {
+		list-style: none;
+		margin: 20px 0 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+		gap: 28px 32px;
+	}
+	.features h3 {
+		margin: 0 0 6px;
+		font-size: 20px;
+	}
+	.features p {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.55;
+		color: var(--muted);
+	}
+
+	/* ---------- README + fact sheet ---------- */
 	.page {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 240px;
-		grid-template-rows: auto 1fr;
-		grid-template-areas: 'head side' 'body side';
 		column-gap: 48px;
-	}
-	.head {
-		grid-area: head;
-		padding: 36px 0 32px;
+		padding-top: 40px;
+		border-top: 1px solid var(--line-strong);
 	}
 	.body {
-		grid-area: body;
 		min-width: 0;
 	}
 	.crumb {
@@ -158,8 +266,8 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 		letter-spacing: -0.02em;
 	}
 	.dek {
-		margin: 16px 0 10px;
-		font-size: 18px;
+		margin: 14px 0 0;
+		font-size: 17px;
 		line-height: 1.5;
 		color: var(--muted);
 	}
@@ -173,8 +281,6 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 		margin-bottom: 36px;
 	}
 	aside {
-		grid-area: side;
-		padding-top: 36px;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
@@ -211,22 +317,15 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 		text-align: right;
 		color: var(--ink);
 	}
-	.buttons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 14px;
-	}
 	.btn {
-		flex: 1 1 100%;
-		min-height: 40px;
-		display: flex;
+		min-height: 44px;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0 14px;
+		padding: 0 20px;
 		border: 1px solid var(--line-strong);
 		border-radius: 6px;
-		font-size: 14px;
+		font-size: 15px;
 		font-weight: 600;
 		text-decoration: none;
 		text-align: center;
@@ -265,14 +364,15 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 		margin-top: 48px;
 	}
 	@media (max-width: 911px) {
-		/* Stacked: title, then fact sheet, then the article. The table of contents is hidden. */
+		/* Stacked: pitch, features, fact sheet, then the README. The table of contents is hidden. */
+		.hero.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
 		.page {
 			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows: auto;
-			grid-template-areas: 'head' 'side' 'body';
 		}
 		aside {
-			padding-top: 0;
+			order: -1;
 			margin-bottom: 40px;
 		}
 		.sticky {

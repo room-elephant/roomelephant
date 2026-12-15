@@ -1,5 +1,6 @@
 ---
 title: Key Retriever
+tagline: Your storage keys, one click away.
 description: A browser extension to watch the session, local and cookie storage keys you care about, without digging through the dev console.
 status: done
 started: 2023-06-29
@@ -12,14 +13,20 @@ links:
   - label: Firefox Add-ons
     url: https://addons.mozilla.org/en-US/firefox/addon/key-retriever/
 logo: ../../assets/projects/key-retriever.png
+screenshot: ../../assets/projects/key-retriever-preview.png
+features:
+  - title: Watch your keys
+    text: Pick the session, local and cookie storage keys you care about, http-only cookies included.
+  - title: Reach inside JSON
+    text: Map a sub key inside a JSON value directly, without digging through the whole object.
+  - title: Readable names
+    text: Give cryptic keys an alias so you know what each one is at a glance.
+  - title: View, copy, modify
+    text: Check a value, copy it to your clipboard or change it, without opening the dev console.
 featured: true
 order: 2
 tags: [javascript, chrome-extension, localstorage, sessionstorage, cookiestorage]
 ---
-
-## ⚡️ Get it now on: 
-[![get it on chrome](../../assets/projects/get-it-on-chrome.png)](https://chromewebstore.google.com/detail/key-retriever/fohkmpiceldnikhpoohmddgbodbnhmfl) [![get it on firefox](../../assets/projects/get-the-addon.webp)](https://addons.mozilla.org/en-US/firefox/addon/key-retriever/)
-
 
 ## 🐶 Description
 Tired of scavenging daily your dev console for your most used keys? Look no further! With Key Retriever extension, you're just one click away from accessing your most important session, local, or cookie storage keys.
@@ -27,8 +34,6 @@ Tired of scavenging daily your dev console for your most used keys? Look no furt
 Say goodbye to console struggles! Choose and add your keys to Key Retriever, and watch the magic unfold. Easily view, copy, or modify their values, all without sifting through the dev console chaos.
 
 Oh, and there's more! No more JSON digging for a single key - Key Retriever lets you map those sub keys directly. And for those pesky unreadable names, don't fret! Give them aliases for a clear understanding of what each key represents.
-
-![Key Retriever preview](https://raw.githubusercontent.com/Room-Elephant/extension-chrome-key-retriever/main/docs/KeyRetriever-preview.png)
 
 🎨 You can check other promotional material [here](https://github.com/Room-Elephant/extension-chrome-key-retriever/tree/main/docs)
 
@@ -39,21 +44,6 @@ Oh, and there's more! No more JSON digging for a single key - Key Retriever lets
 &nbsp;&nbsp;&nbsp;&nbsp; 📦 Local storage
 
 &nbsp;&nbsp;&nbsp;&nbsp; 🍪 Cookies - including http only cookies
-
-## 🚀 Features
-
-&nbsp;&nbsp;&nbsp;&nbsp; 😎 **List**: Watch your chosen keys of session/local/cookie storage
-
-&nbsp;&nbsp;&nbsp;&nbsp; 🪄 **JSON**: You can even select a sub key inside a JSON value
-
-&nbsp;&nbsp;&nbsp;&nbsp; 💅 **Alias**: Give relevant names to your chosen keys.
-
-&nbsp;&nbsp;&nbsp;&nbsp; ✅ **Copy**: Save the key value directly to your clipboard.
-
-&nbsp;&nbsp;&nbsp;&nbsp; 👀 **View**: Quickly check your key value.
-
-&nbsp;&nbsp;&nbsp;&nbsp; ✏️ **Modify**: Set or update the original value.
-
 
 ## ⚙️ Enhancements and issues
 

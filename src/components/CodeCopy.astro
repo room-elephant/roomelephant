@@ -3,7 +3,7 @@
 ---
 
 <script>
-	for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+	for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre, pre[data-copy]')) {
 		const wrap = document.createElement('div');
 		wrap.className = 'code-wrap';
 		pre.replaceWith(wrap);

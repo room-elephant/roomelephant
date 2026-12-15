@@ -30,6 +30,8 @@ const projects = defineCollection({
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
+			/** One-line pitch shown large at the top of the project page. */
+			tagline: z.string().optional(),
 			description: z.string(),
 			status: z.enum(['active', 'ongoing', 'paused', 'done', 'archived']),
 			started: z.coerce.date(),
@@ -40,6 +42,12 @@ const projects = defineCollection({
 			links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
 			logo: z.optional(image()),
 			cover: z.optional(image()),
+			/** Product screenshot shown in the pitch at the top of the page. */
+			screenshot: z.optional(image()),
+			/** A short command shown in the pitch, e.g. how to install or run it. */
+			quickstart: z.object({ label: z.string().default('Quick start'), code: z.string() }).optional(),
+			/** Selling points shown as cards under the pitch. */
+			features: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
 			/** Featured projects are listed on the homepage. */
 			featured: z.boolean().default(false),
 			/** Lower numbers come first. */

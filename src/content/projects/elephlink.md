@@ -1,5 +1,6 @@
 ---
 title: Elephlink
+tagline: Your home network, on your own domain.
 description: A lightweight Dynamic DNS client that uses the Cloudflare API to keep your domain pointing at your home network.
 status: active
 started: 2025-06-24
@@ -10,20 +11,31 @@ links:
   - label: Docker image
     url: https://hub.docker.com/r/roomelephant/elephlink
 logo: ../../assets/projects/elephlink.png
+quickstart:
+  label: Run it with Docker
+  code: |-
+    docker run -d \
+      --name elephlink \
+      --restart unless-stopped \
+      -v /path/to/config:/config \
+      roomelephant/elephlink:latest
+features:
+  - title: No static IP needed
+    text: Skip paying your ISP for a static address. Elephlink keeps your DNS records in step with whatever IP you get.
+  - title: Set and forget
+    text: Runs on a cron schedule, spots IP changes and updates your Cloudflare records in seconds.
+  - title: Flexible
+    text: Multiple domains and records, and your own choice of IP detection services.
+  - title: Secure
+    text: Works with scoped Cloudflare API tokens, so it only touches what it needs to.
+  - title: Tiny footprint
+    text: Runs comfortably in a 15 MB Java heap, light enough for a small home server.
 featured: true
 order: 1
 tags: [java, dns, cloudflare, dns-updater, self-hosting]
 ---
 
 Elephlink lets you reliably reach self-hosted services (a NAS, a media server, a smart home hub) through a custom domain, even when your Internet Service Provider gives you a dynamic IP address.
-
-## 🔥 Why Elephlink?
-
-- **Cost-Effective**: No need to pay your ISP for a static IP address.
-- **Effortless**: Runs on a schedule to automatically detect IP changes and update your DNS records in seconds.
-- **Flexible**: Supports multiple domains, configurable IP detection services and cron-based scheduling.
-- **Secure**: Works with modern Cloudflare API tokens for granular, secure access.
-- **Footprint**: Low footprint on your system.
 
 ## 🚀 Features
 

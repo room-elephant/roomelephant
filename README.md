@@ -31,20 +31,27 @@ toc: false                  # optional: hide "On this page"
 
 ## Adding a project
 
-Add a file to `src/content/projects/`. The page shows the body as a case study, with a fact sheet beside it.
+Add a file to `src/content/projects/`. A project page is the product page: a pitch at the top (tagline, buttons, screenshot or quick-start command, feature cards), then the file's body (the README: what it does and how to use it) beside a fact sheet, then the devlog. The backstory (the problem, how you built it, what you learned) goes in blog posts with `project:` set, and they appear in the devlog.
 
 ```yaml
 ---
 title: Elephlink
+tagline: Your home network, on your own domain.   # big line at the top
 description: One-line summary.
 status: active              # active | ongoing | paused | done | archived
 started: 2025-06-24
 stack: [Java 21, Docker]
 role: Solo
 repo: Room-Elephant/ElephLink   # stars, last commit, licence and release are fetched at build time
-links:
+links:                      # pitch buttons; the first one is the main call to action
   - { label: Docker image, url: https://hub.docker.com/r/roomelephant/elephlink }
 logo: ../../assets/projects/elephlink.png
+screenshot: ../../assets/projects/preview.png   # optional, shown beside the pitch
+quickstart:                 # optional, shown when there is no screenshot
+  label: Run it with Docker
+  code: docker run roomelephant/elephlink:latest
+features:                   # selling points, shown as cards
+  - { title: No static IP needed, text: Keeps your DNS in step with your home IP. }
 featured: true              # list on the homepage
 order: 1                    # lower comes first
 tags: [java, dns]
