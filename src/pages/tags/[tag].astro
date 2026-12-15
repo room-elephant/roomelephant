@@ -1,0 +1,79 @@
+---
+import PostItem from '../../components/PostItem.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, getPosts, getProjects, tagSlug } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	const projects = await getProjects();
+	return collectTags([...posts, ...projects]).map((t) => ({
+		params: { tag: t.slug },
+		props: {
+			label: t.tag,
+			posts: posts.filter((p) => p.data.tags.some((x) => tagSlug(x) === t.slug)),
+			projects: projects.filter((p) => p.data.tags.some((x) => tagSlug(x) === t.slug)),
+		},
+	}));
+}
+
+const { label, posts, projects } = Astro.props;
+---
+
+<BaseLayout title={`#${label}`} description={`Posts and projects tagged ${label}.`}>
+	<div class="container">
+		<p class="meta crumb"><a href="/tags/">Tags</a></p>
+		<h1>#{label}</h1>
+		{
+			projects.length > 0 && (
+				<section>
+					<div class="section-head"><h2 class="eyebrow">Projects</h2></div>
+					<div class="grid">
+						{projects.map((p) => (
+							<ProjectCard project={p} />
+						))}
+					</div>
+				</section>
+			)
+		}
+		{
+			posts.length > 0 && (
+				<section>
+					<div class="section-head"><h2 class="eyebrow">Posts</h2></div>
+					<div class="list">
+						{posts.map((p) => (
+							<PostItem post={p} />
+						))}
+					</div>
+				</section>
+			)
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.crumb {
+		margin: 48px 0 8px;
+	}
+	.crumb a {
+		color: var(--muted);
+	}
+	h1 {
+		margin: 0 0 40px;
+		font-size: clamp(40px, 6vw, 56px);
+	}
+	section + section {
+		margin-top: 48px;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 20px;
+	}
+	.list {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		max-width: var(--prose);
+	}
+</style>

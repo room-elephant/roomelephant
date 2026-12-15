@@ -1,0 +1,272 @@
+---
+import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import Comments from '../components/Comments.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import PostItem from '../components/PostItem.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import TagList from '../components/TagList.astro';
+import { getPosts, postsForProject, STATUS_LABEL, type Project } from '../lib/content';
+import { getRepoInfo } from '../lib/github';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	project: Project;
+	headings: MarkdownHeading[];
+}
+const { project, headings } = Astro.props;
+const { data } = project;
+const devlog = postsForProject(await getPosts(), project.id);
+const repo = data.repo ? await getRepoInfo(data.repo) : null;
+const repoUrl = repo?.url ?? (data.repo ? `https://github.com/${data.repo}` : undefined);
+
+const relative = (d: Date) => {
+	const days = Math.round((Date.now() - d.valueOf()) / 86_400_000);
+	const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+	if (days < 30) return rtf.format(-days, 'day');
+	if (days < 365) return rtf.format(-Math.round(days / 30), 'month');
+	return rtf.format(-Math.round(days / 365), 'year');
+};
+
+const facts: { k: string; v: string; href?: string }[] = [
+	{ k: 'Status', v: STATUS_LABEL[data.status] },
+	...(data.role ? [{ k: 'Role', v: data.role }] : []),
+	...(data.stack.length ? [{ k: 'Stack', v: data.stack.join(', ') }] : []),
+	...(repo?.latestRelease ? [{ k: 'Latest release', v: repo.latestRelease.tag, href: repo.latestRelease.url }] : []),
+	...(repo ? [{ k: 'Stars', v: `★ ${repo.stars}` }] : []),
+	...(repo ? [{ k: 'Last commit', v: relative(repo.pushedAt) }] : []),
+	...(repo?.license ? [{ k: 'License', v: repo.license }] : []),
+];
+const buttons = [...(repoUrl ? [{ label: 'GitHub', url: repoUrl }] : []), ...data.links];
+const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
+---
+
+<BaseLayout title={data.title} description={data.description} image={data.cover ?? data.logo}>
+	<article class="container">
+		<header class="head">
+			<p class="meta crumb"><a href="/projects/">Projects</a> / {data.title}</p>
+			<div class="title-row">
+				{data.logo && <Image class="logo" src={data.logo} alt="" width={72} height={72} />}
+				<h1>{data.title}</h1>
+				<StatusBadge status={data.status} />
+			</div>
+			<p class="dek">{data.description}</p>
+			<p class="meta">Started <FormattedDate date={data.started} format="month" /></p>
+		</header>
+
+		{data.cover && <Image class="cover" src={data.cover} alt="" width={1200} />}
+
+		<div class="layout">
+			<div class="main">
+				<div class="prose">
+					<slot />
+				</div>
+
+				{
+					devlog.length > 0 && (
+						<section class="devlog" aria-labelledby="devlog">
+							<h2 id="devlog">Devlog</h2>
+							<p class="meta">Every post about {data.title}, newest first.</p>
+							<ol>
+								{devlog.map((p) => (
+									<li>
+										<PostItem post={p} hideProject />
+									</li>
+								))}
+							</ol>
+						</section>
+					)
+				}
+
+				<div class="foot">
+					<TagList tags={data.tags} />
+					<Comments />
+				</div>
+			</div>
+
+			<aside>
+				<section class="facts" aria-labelledby="facts-title">
+					<h2 id="facts-title" class="eyebrow">Fact sheet</h2>
+					<dl>
+						{
+							facts.map((f) => (
+								<div>
+									<dt>{f.k}</dt>
+									<dd>{f.href ? <a href={f.href}>{f.v}</a> : f.v}</dd>
+								</div>
+							))
+						}
+					</dl>
+					{
+						buttons.length > 0 && (
+							<div class="buttons">
+								{buttons.map((b, i) => (
+									<a class:list={['btn', { primary: i === 0 }]} href={b.url}>
+										{b.label}
+									</a>
+								))}
+							</div>
+						)
+					}
+					{repo && <p class="note">GitHub figures as of the last site build.</p>}
+				</section>
+				<div class="sticky"><TableOfContents headings={headings} extra={extraToc} /></div>
+			</aside>
+		</div>
+	</article>
+</BaseLayout>
+
+<style>
+	.head {
+		max-width: 860px;
+		padding: 48px 0 32px;
+	}
+	.crumb {
+		margin: 0 0 14px;
+	}
+	.crumb a {
+		color: var(--muted);
+	}
+	.title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 18px;
+	}
+	.logo {
+		width: 64px;
+		height: 64px;
+		object-fit: contain;
+		padding: 6px;
+		border-radius: 14px;
+		background: #ffffff;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(40px, 6vw, 60px);
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	.dek {
+		margin: 16px 0 10px;
+		font-size: 20px;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.cover {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-height: 560px;
+		object-fit: cover;
+		border-radius: 6px;
+		margin-bottom: 48px;
+	}
+	.layout {
+		display: flex;
+		flex-wrap: wrap-reverse;
+		align-items: flex-start;
+		gap: 40px 64px;
+	}
+	.main {
+		flex: 999 1 560px;
+		min-width: 0;
+		max-width: var(--prose);
+	}
+	aside {
+		flex: 1 1 280px;
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		align-self: stretch;
+	}
+	.sticky {
+		position: sticky;
+		top: 24px;
+	}
+	.facts {
+		padding: 22px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+	}
+	dl {
+		margin: 14px 0 0;
+		font-size: 15px;
+	}
+	dl div {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	dt {
+		color: var(--muted);
+	}
+	dd {
+		margin: 0;
+		font-weight: 500;
+		text-align: right;
+		color: var(--ink);
+	}
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 18px;
+	}
+	.btn {
+		flex: 1 1 120px;
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0 14px;
+		border: 1px solid var(--line-strong);
+		border-radius: 6px;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+		text-align: center;
+	}
+	.btn.primary {
+		background: var(--ink);
+		color: var(--bg);
+	}
+	.btn.primary:hover {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--bg);
+	}
+	.note {
+		margin: 12px 0 0;
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.devlog {
+		margin-top: 64px;
+	}
+	.devlog h2 {
+		margin: 0;
+		font-size: 30px;
+	}
+	.devlog ol {
+		list-style: none;
+		margin: 20px 0 0 4px;
+		padding: 0;
+		border-left: 2px solid var(--accent-soft);
+	}
+	.devlog li {
+		padding: 4px 0 20px 22px;
+	}
+	.foot {
+		margin-top: 48px;
+	}
+	@media (max-width: 900px) {
+		/* On narrow screens the table of contents would push the article down. */
+		.sticky {
+			display: none;
+		}
+	}
+</style>

@@ -1,20 +1,51 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const blog = defineCollection({
-	// Load Markdown and MDX files in the `src/content/blog/` directory.
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
-	// Type-check frontmatter using a schema
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
 			description: z.string(),
-			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			/** Drafts show up in `astro dev` but are left out of the built site. */
+			draft: z.boolean().default(false),
+			/** Pin a post as the homepage's featured post. Otherwise the newest is featured. */
+			featured: z.boolean().default(false),
+			tags: z.array(z.string()).default([]),
+			/** Links the post to a project: it then appears in that project's devlog. */
+			project: reference('projects').optional(),
+			/** Groups posts into a numbered series. */
+			series: z.object({ name: z.string(), part: z.number().int().positive() }).optional(),
+			/** Show the "On this page" table of contents. */
+			toc: z.boolean().default(true),
 		}),
 });
 
-export const collections = { blog };
+const projects = defineCollection({
+	loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			description: z.string(),
+			status: z.enum(['active', 'ongoing', 'paused', 'done', 'archived']),
+			started: z.coerce.date(),
+			stack: z.array(z.string()).default([]),
+			role: z.string().optional(),
+			/** GitHub repository as "owner/name". Stars and last commit are fetched at build time. */
+			repo: z.string().optional(),
+			links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+			logo: z.optional(image()),
+			cover: z.optional(image()),
+			/** Featured projects are listed on the homepage. */
+			featured: z.boolean().default(false),
+			/** Lower numbers come first. */
+			order: z.number().default(100),
+			tags: z.array(z.string()).default([]),
+		}),
+});
+
+export const collections = { blog, projects };

@@ -1,0 +1,56 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import { readingTime, type Post } from '../lib/content';
+
+interface Props {
+	post: Post;
+	/** Hide the project name, e.g. on that project's own page. */
+	hideProject?: boolean;
+}
+const { post, hideProject = false } = Astro.props;
+const { data } = post;
+const kicker = [
+	!hideProject && data.project?.id,
+	data.series && `${data.series.name} · Part ${data.series.part}`,
+	!data.project && !data.series && data.tags[0] && `#${data.tags[0]}`,
+]
+	.filter(Boolean)
+	.join(' · ');
+---
+
+<article class="post-item">
+	{kicker && <p class="kicker">{kicker}</p>}
+	<h3><a href={`/blog/${post.id}/`}>{data.title}</a></h3>
+	<p class="meta">
+		<FormattedDate date={data.pubDate} /> · {readingTime(post.body)} min read{data.draft && ' · Draft'}
+	</p>
+</article>
+
+<style>
+	.post-item {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.kicker {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	h3 {
+		margin: 0;
+		font-weight: 500;
+		font-size: 22px;
+		line-height: 1.25;
+	}
+	h3 a {
+		text-decoration: none;
+	}
+	h3 a:hover {
+		text-decoration: underline;
+	}
+	.meta {
+		margin: 0;
+	}
+</style>

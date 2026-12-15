@@ -1,112 +1,74 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import PostItem from '../../components/PostItem.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, getPosts } from '../../lib/content';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getPosts();
+const tags = collectTags(posts);
+const byYear = Map.groupBy(posts, (p) => p.data.pubDate.getFullYear());
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
+<BaseLayout title="Writing" description="Every post on Room Elephant, newest first.">
+	<div class="container">
+		<header class="page-head">
+			<h1>Writing</h1>
+			{
+				tags.length > 0 && (
+					<ul class="tag-list" aria-label="Browse by tag">
+						{tags.map((t) => (
+							<li>
+								<a href={`/tags/${t.slug}/`}>#{t.tag} <span class="sr-only">({t.count} posts)</span></a>
+							</li>
+						))}
+					</ul>
+				)
 			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+		</header>
+
+		{posts.length === 0 && <p class="meta">No posts yet.</p>}
+
+		{
+			[...byYear.entries()].map(([year, list]) => (
+				<section class="year">
+					<h2 class="eyebrow">{year}</h2>
+					<div class="list">
+						{list.map((post) => (
+							<PostItem post={post} />
+						))}
+					</div>
+				</section>
+			))
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.page-head {
+		padding: 48px 0 40px;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(40px, 6vw, 56px);
+	}
+	.year {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 48px;
+		padding: 28px 0;
+		border-top: 1px solid var(--line-strong);
+	}
+	.year h2 {
+		flex: 0 0 120px;
+		margin: 6px 0 0;
+	}
+	.list {
+		flex: 1 1 480px;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		max-width: var(--prose);
+	}
+</style>

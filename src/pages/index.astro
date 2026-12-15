@@ -1,59 +1,207 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { Image } from 'astro:assets';
+import FormattedDate from '../components/FormattedDate.astro';
+import PostItem from '../components/PostItem.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE_DESCRIPTION, SITE_INTRO, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, getProjects, postsForProject, readingTime } from '../lib/content';
+
+const posts = await getPosts();
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== featured).slice(0, 4);
+
+const allProjects = await getProjects();
+const projects = (allProjects.some((p) => p.data.featured) ? allProjects.filter((p) => p.data.featured) : allProjects).slice(0, 4);
+
+const seriesMap = new Map<string, number>();
+for (const p of posts) if (p.data.series) seriesMap.set(p.data.series.name, (seriesMap.get(p.data.series.name) ?? 0) + 1);
+const series = [...seriesMap.entries()].map(([name, count]) => ({
+	name,
+	count,
+	first: posts.filter((p) => p.data.series?.name === name).sort((a, b) => a.data.series!.part - b.data.series!.part)[0],
+}));
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<div class="container">
+		<section class="intro">
+			<h1>{SITE_DESCRIPTION}</h1>
+			<p>{SITE_INTRO}</p>
+		</section>
+
+		<div class="columns">
+			<section class="writing" aria-labelledby="latest">
+				<div class="section-head">
+					<h2 id="latest" class="eyebrow">Latest writing</h2>
+					{posts.length > 0 && <a href="/blog/">All posts →</a>}
+				</div>
+
+				{
+					featured ? (
+						<article class="featured">
+							{featured.data.heroImage && (
+								<a href={`/blog/${featured.id}/`} tabindex="-1" aria-hidden="true">
+									<Image src={featured.data.heroImage} alt="" width={800} height={400} />
+								</a>
+							)}
+							<p class="kicker">
+								<span>Featured</span>
+								{featured.data.project && <> · {featured.data.project.id}</>}
+							</p>
+							<h3>
+								<a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
+							</h3>
+							<p class="dek">{featured.data.description}</p>
+							<p class="meta">
+								<FormattedDate date={featured.data.pubDate} /> · {readingTime(featured.body)} min read
+								{featured.data.draft && ' · Draft'}
+							</p>
+						</article>
+					) : (
+						<p class="empty">The first post is on its way. Meanwhile, have a look at the projects.</p>
+					)
+				}
+
+				{
+					rest.length > 0 && (
+						<div class="post-grid">
+							{rest.map((p) => (
+								<PostItem post={p} />
+							))}
+						</div>
+					)
+				}
+			</section>
+
+			<aside aria-labelledby="projects-title">
+				<div class="section-head">
+					<h2 id="projects-title" class="eyebrow">Projects</h2>
+					<a href="/projects/">All projects →</a>
+				</div>
+				<div class="cards">
+					{projects.map((p) => <ProjectCard project={p} postCount={postsForProject(posts, p.id).length} />)}
+				</div>
+
+				{
+					series.length > 0 && (
+						<nav class="series" aria-labelledby="series-title">
+							<h2 id="series-title" class="eyebrow">Series</h2>
+							{series.map((s) => (
+								<a href={`/blog/${s.first.id}/`}>
+									{s.name} <span class="meta">· {s.count} parts</span>
+								</a>
+							))}
+						</nav>
+					)
+				}
+			</aside>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.intro {
+		max-width: 780px;
+		padding: 56px 0 48px;
+	}
+	.intro h1 {
+		margin: 0;
+		font-size: clamp(38px, 6vw, 56px);
+		line-height: 1.07;
+		letter-spacing: -0.02em;
+	}
+	.intro p {
+		margin: 16px 0 0;
+		font-size: 19px;
+		color: var(--muted);
+	}
+	.columns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 56px;
+	}
+	.writing {
+		flex: 999 1 560px;
+		min-width: 0;
+	}
+	aside {
+		flex: 1 1 340px;
+		min-width: 0;
+	}
+	.featured {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.featured img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+		border-radius: 6px;
+		margin-bottom: 4px;
+	}
+	.kicker {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.kicker span {
+		color: var(--accent);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.featured h3 {
+		margin: 0;
+		font-size: clamp(28px, 4vw, 36px);
+		line-height: 1.15;
+	}
+	.featured h3 a {
+		text-decoration: none;
+	}
+	.featured h3 a:hover {
+		text-decoration: underline;
+	}
+	.dek {
+		margin: 0;
+		font-size: 17px;
+		color: var(--muted);
+	}
+	.featured .meta {
+		margin: 0;
+	}
+	.empty {
+		padding: 32px;
+		border-radius: var(--radius);
+		background: var(--surface);
+		color: var(--muted);
+	}
+	.post-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 28px 32px;
+		margin-top: 32px;
+		padding-top: 28px;
+		border-top: 1px solid var(--line);
+	}
+	.cards {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.series {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin-top: 24px;
+		padding: 20px;
+		border-radius: var(--radius);
+		background: var(--surface);
+	}
+	.series a {
+		text-decoration: none;
+	}
+</style>

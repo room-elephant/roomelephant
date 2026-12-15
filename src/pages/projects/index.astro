@@ -1,0 +1,95 @@
+---
+import ProjectCard from '../../components/ProjectCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, getProjects, postsForProject, STATUS_LABEL } from '../../lib/content';
+
+const projects = await getProjects();
+const posts = await getPosts();
+const statuses = [...new Set(projects.map((p) => p.data.status))];
+---
+
+<BaseLayout title="Projects" description="Things I've built, and things I'm still building.">
+	<div class="container">
+		<header class="page-head">
+			<h1>Projects</h1>
+			<p class="dek">Things I’ve built, and things I’m still building.</p>
+			{
+				statuses.length > 1 && (
+					<div class="filters" role="group" aria-label="Filter by status">
+						<button type="button" data-filter="all" aria-pressed="true">All</button>
+						{statuses.map((s) => (
+							<button type="button" data-filter={s} aria-pressed="false">
+								{STATUS_LABEL[s]}
+							</button>
+						))}
+					</div>
+				)
+			}
+		</header>
+		<div class="grid">
+			{
+				projects.map((p) => (
+					<div data-status={p.data.status}>
+						<ProjectCard project={p} postCount={postsForProject(posts, p.id).length} />
+					</div>
+				))
+			}
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
+	const items = document.querySelectorAll<HTMLElement>('.grid [data-status]');
+	buttons.forEach((btn) =>
+		btn.addEventListener('click', () => {
+			const f = btn.dataset.filter;
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+			items.forEach((el) => (el.hidden = f !== 'all' && el.dataset.status !== f));
+		}),
+	);
+</script>
+
+<style>
+	.page-head {
+		padding: 48px 0 40px;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(40px, 6vw, 56px);
+	}
+	.dek {
+		margin: 12px 0 0;
+		font-size: 20px;
+		color: var(--muted);
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 24px;
+	}
+	.filters button {
+		min-height: 40px;
+		padding: 0 16px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--ink);
+		font: 500 14px var(--font-body);
+		cursor: pointer;
+	}
+	.filters button[aria-pressed='true'] {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--bg);
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		gap: 20px;
+	}
+	.grid > div {
+		display: grid;
+	}
+</style>

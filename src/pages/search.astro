@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search posts and projects.">
+	<div class="container">
+		<h1>Search</h1>
+		<form role="search" onsubmit="return false">
+			<label for="q" class="sr-only">Search posts and projects</label>
+			<input id="q" type="search" placeholder="Search posts and projects…" autocomplete="off" autofocus />
+		</form>
+		<p id="status" class="meta" aria-live="polite"></p>
+		<ol id="results"></ol>
+	</div>
+</BaseLayout>
+
+<script>
+	type Item = { type: string; url: string; title: string; description: string; tags: string[]; text: string };
+
+	const input = document.getElementById('q') as HTMLInputElement;
+	const results = document.getElementById('results')!;
+	const status = document.getElementById('status')!;
+	let index: Item[] = [];
+
+	const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+
+	function score(item: Item, terms: string[]): number {
+		let total = 0;
+		const title = norm(item.title);
+		const desc = norm(item.description);
+		const tags = norm(item.tags.join(' '));
+		const text = norm(item.text);
+		for (const t of terms) {
+			let s = 0;
+			if (title.includes(t)) s += 10;
+			if (tags.includes(t)) s += 6;
+			if (desc.includes(t)) s += 4;
+			if (text.includes(t)) s += 1;
+			if (s === 0) return 0; // every term must match somewhere
+			total += s;
+		}
+		return total;
+	}
+
+	function render() {
+		const q = input.value.trim();
+		const url = new URL(location.href);
+		q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
+		history.replaceState(null, '', url);
+		results.replaceChildren();
+		if (!q) {
+			status.textContent = '';
+			return;
+		}
+		const terms = norm(q).split(/\s+/).filter(Boolean);
+		const hits = index
+			.map((item) => ({ item, s: score(item, terms) }))
+			.filter((h) => h.s > 0)
+			.sort((a, b) => b.s - a.s);
+		status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : 'Nothing found.';
+		for (const { item } of hits) {
+			const li = document.createElement('li');
+			const kind = document.createElement('span');
+			kind.className = 'kind';
+			kind.textContent = item.type;
+			const a = document.createElement('a');
+			a.href = item.url;
+			a.textContent = item.title;
+			const p = document.createElement('p');
+			p.textContent = item.description;
+			li.append(kind, a, p);
+			results.append(li);
+		}
+	}
+
+	fetch('/search.json')
+		.then((r) => r.json())
+		.then((data: Item[]) => {
+			index = data;
+			input.value = new URL(location.href).searchParams.get('q') ?? '';
+			render();
+		});
+	input.addEventListener('input', render);
+</script>
+
+<style>
+	h1 {
+		margin: 48px 0 24px;
+		font-size: clamp(40px, 6vw, 56px);
+	}
+	input {
+		width: 100%;
+		max-width: var(--prose);
+		min-height: 52px;
+		padding: 0 18px;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--bg);
+		color: var(--ink);
+		font: 400 18px var(--font-body);
+	}
+	#status {
+		margin: 16px 0;
+	}
+	#results {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-width: var(--prose);
+	}
+	#results :global(li) {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 18px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	#results :global(.kind) {
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	#results :global(a) {
+		font-family: var(--font-display);
+		font-size: 22px;
+		font-weight: 500;
+		text-decoration: none;
+	}
+	#results :global(p) {
+		margin: 0;
+		color: var(--muted);
+	}
+</style>
