@@ -43,7 +43,7 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 ---
 
 <BaseLayout title={data.title} description={data.description} image={data.cover ?? data.logo}>
-	<article class="container">
+	<article class="container page">
 		<header class="head">
 			<p class="meta crumb"><a href="/projects/">Projects</a> / {data.title}</p>
 			<div class="title-row">
@@ -55,10 +55,8 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 			<p class="meta">Started <FormattedDate date={data.started} format="month" /></p>
 		</header>
 
-		{data.cover && <Image class="cover" src={data.cover} alt="" width={1200} />}
-
-		<div class="layout">
-			<div class="main">
+		<div class="body">
+				{data.cover && <Image class="cover" src={data.cover} alt="" width={1200} />}
 				<div class="prose">
 					<slot />
 				</div>
@@ -83,9 +81,9 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 					<TagList tags={data.tags} />
 					<Comments />
 				</div>
-			</div>
+		</div>
 
-			<aside>
+		<aside>
 				<section class="facts" aria-labelledby="facts-title">
 					<h2 id="facts-title" class="eyebrow">Fact sheet</h2>
 					<dl>
@@ -112,15 +110,26 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 					{repo && <p class="note">GitHub figures as of the last site build.</p>}
 				</section>
 				<div class="sticky"><TableOfContents headings={headings} extra={extraToc} /></div>
-			</aside>
-		</div>
+		</aside>
 	</article>
 </BaseLayout>
 
 <style>
+	/* Two columns from the top: title and article on the left, fact sheet on the right. */
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 240px;
+		grid-template-rows: auto 1fr;
+		grid-template-areas: 'head side' 'body side';
+		column-gap: 48px;
+	}
 	.head {
-		max-width: 860px;
-		padding: 36px 0 24px;
+		grid-area: head;
+		padding: 36px 0 32px;
+	}
+	.body {
+		grid-area: body;
+		min-width: 0;
 	}
 	.crumb {
 		margin: 0 0 14px;
@@ -163,19 +172,9 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 		border-radius: 6px;
 		margin-bottom: 36px;
 	}
-	.layout {
-		display: flex;
-		flex-wrap: wrap-reverse;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 32px 48px;
-	}
-	.main {
-		flex: 999 1 560px;
-		min-width: 0;
-	}
 	aside {
-		flex: 0 1 240px;
+		grid-area: side;
+		padding-top: 36px;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
@@ -266,9 +265,15 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 		margin-top: 48px;
 	}
 	@media (max-width: 911px) {
-		/* Stacked layout: the side column spans the full width, the table of contents is hidden. */
+		/* Stacked: title, then fact sheet, then the article. The table of contents is hidden. */
+		.page {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto;
+			grid-template-areas: 'head' 'side' 'body';
+		}
 		aside {
-			flex-basis: 100%;
+			padding-top: 0;
+			margin-bottom: 40px;
 		}
 		.sticky {
 			display: none;
