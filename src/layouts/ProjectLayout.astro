@@ -167,6 +167,7 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 		display: flex;
 		flex-wrap: wrap-reverse;
 		align-items: flex-start;
+		justify-content: space-between;
 		gap: 32px 48px;
 	}
 	.main {
@@ -265,8 +266,11 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 	.foot {
 		margin-top: 48px;
 	}
-	@media (max-width: 900px) {
-		/* On narrow screens the table of contents would push the article down. */
+	@media (max-width: 911px) {
+		/* Stacked layout: the side column spans the full width, the table of contents is hidden. */
+		aside {
+			flex-basis: 100%;
+		}
 		.sticky {
 			display: none;
 		}

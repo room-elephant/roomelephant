@@ -123,6 +123,7 @@ const series = data.series
 		display: flex;
 		flex-wrap: wrap-reverse;
 		align-items: flex-start;
+		justify-content: space-between;
 		gap: 32px 48px;
 	}
 	.layout .prose {
@@ -174,8 +175,11 @@ const series = data.series
 		max-width: var(--prose);
 		margin-top: 48px;
 	}
-	@media (max-width: 900px) {
-		/* On narrow screens the table of contents would push the article down. */
+	@media (max-width: 911px) {
+		/* Stacked layout: the side column spans the full width, the table of contents is hidden. */
+		aside {
+			flex-basis: 100%;
+		}
 		.sticky {
 			display: none;
 		}
