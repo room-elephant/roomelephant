@@ -3,9 +3,11 @@ import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import Comments from '../components/Comments.astro';
+import JsonLd from '../components/JsonLd.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
+import { SITE_TITLE } from '../consts';
 import { getPosts, readingTime, type Post } from '../lib/content';
 import { PROSE_IMAGE } from '../lib/images';
 import BaseLayout from './BaseLayout.astro';
@@ -25,9 +27,23 @@ const series = data.series
 			.filter((p) => p.data.series?.name === data.series!.name)
 			.sort((a, b) => a.data.series!.part - b.data.series!.part)
 	: [];
+
+const organization = { '@type': 'Organization', name: SITE_TITLE, url: new URL('/', Astro.site).href };
+const posting = {
+	'@type': 'BlogPosting',
+	headline: data.title,
+	description: data.description,
+	url: new URL(`/blog/${post.id}/`, Astro.site).href,
+	image: data.heroImage && new URL(data.heroImage.src, Astro.site).href,
+	datePublished: data.pubDate.toISOString(),
+	dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+	author: organization,
+	publisher: organization,
+};
 ---
 
 <BaseLayout title={data.title} description={data.description} image={data.heroImage} type="article">
+	<JsonLd slot="head" data={posting} />
 	<article class="container page">
 		<header class="post-head">
 			<h1>{data.title}</h1>

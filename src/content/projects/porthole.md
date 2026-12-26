@@ -1,16 +1,21 @@
 ---
 title: Porthole
+seoTitle: "Porthole: self-hosted Docker dashboard with auto-discovery"
 tagline: Every container, one click away.
 description: A dashboard for your Docker containers that finds their web pages on its own, so you never have to remember a port number again.
 started: 2025-12-09
 stack: [Java 25, Spring Boot, GraalVM Native Image, React, Docker]
+category: UtilitiesApplication
+runsOn: Docker
 repo: Room-Elephant/porthole
 links:
   - label: Docker image
     url: https://github.com/Room-Elephant/porthole/pkgs/container/porthole
 logo: ../../assets/projects/porthole.svg
 cover: ../../assets/projects/porthole-preview.png
+coverAlt: "The Porthole dashboard, showing Docker containers from two hosts grouped by Compose project, with their health and available updates"
 socialImage: ../../assets/projects/porthole-social.png
+socialImageAlt: "The Porthole logo, a ship’s porthole on top of an anchor"
 quickstart:
   label: Run it with Docker
   code: |-

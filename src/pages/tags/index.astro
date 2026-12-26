@@ -5,7 +5,7 @@ import { collectTags, getPosts, getProjects } from '../../lib/content';
 const tags = collectTags([...(await getPosts()), ...(await getProjects())]);
 ---
 
-<BaseLayout title="Tags" description="Posts and projects by topic.">
+<BaseLayout title="Tags" description="Posts and projects by topic." noindex>
 	<div class="container">
 		<h1>Tags</h1>
 		{tags.length === 0 && <p class="meta">No tags yet.</p>}

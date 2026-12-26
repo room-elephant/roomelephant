@@ -1,5 +1,6 @@
 // @ts-check
 
+import { readFileSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -30,12 +31,19 @@ const latinFont = (name, slug, cssVariable, weight, fallbacks) => ({
 	},
 });
 
+/**
+ * Whether a built page belongs in the sitemap: all do, except those marked `noindex`.
+ * @param {string} page
+ */
+const isIndexed = (page) =>
+	!readFileSync(new URL(`./dist${new URL(page).pathname}index.html`, import.meta.url), 'utf8').includes('<meta name="robots" content="noindex"');
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://roomelephant.com',
 	// The whole stylesheet is about 2 KB compressed, so a separate request costs more than it saves.
 	build: { inlineStylesheets: 'always' },
-	integrations: [mdx(), sitemap()],
+	integrations: [mdx(), sitemap({ filter: isIndexed })],
 	fonts: [
 		latinFont('Fraunces', 'fraunces', '--font-display', '100 900', ['Georgia', 'serif']),
 		latinFont('Inter', 'inter', '--font-body', '100 900', ['system-ui', '-apple-system', 'sans-serif']),

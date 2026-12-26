@@ -1,14 +1,19 @@
 ---
 title: ElephLink
+seoTitle: "ElephLink: lightweight Cloudflare DDNS client for Docker"
 tagline: Your home network, on your own domain.
 description: A small Dynamic DNS client for Cloudflare that keeps your domain pointing at your home network, even when your ISP changes your IP.
 started: 2025-06-24
 stack: [Java 25, GraalVM Native Image, Docker, Cloudflare API]
+category: UtilitiesApplication
+runsOn: Docker
 repo: Room-Elephant/ElephLink
 links:
   - label: Docker image
     url: https://hub.docker.com/r/roomelephant/elephlink
 logo: ../../assets/projects/elephlink.png
+socialImage: ../../assets/projects/elephlink-social.png
+socialImageAlt: "The ElephLink logo, a cloud with an arrow and the letters DNS, beside the words “Dynamic DNS for Cloudflare”"
 quickstart:
   label: Run it with Docker
   code: |-

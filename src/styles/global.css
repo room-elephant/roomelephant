@@ -1,4 +1,5 @@
 /* ---------- Design tokens ---------- */
+/* The accents come from the logo (scripts/logo.mjs): --accent is its slate, darkened or lightened so text stays readable, and --accent-soft its pale ear. */
 /* --font-display, --font-body and --font-mono come from `fonts` in astro.config.mjs. */
 :root {
 	--bg: #ffffff;
@@ -7,9 +8,9 @@
 	--muted: #5a5a5a;
 	--line: #e2e2e2;
 	--line-strong: #161616;
-	--surface: #f3f5f3;
-	--accent: #2f4a3a;
-	--accent-soft: #d9e2dc;
+	--surface: #f4f4f4;
+	--accent: #3d5a80;
+	--accent-soft: #c2ccd8;
 
 	--max: 1200px;
 	--prose: 720px;
@@ -18,15 +19,15 @@
 }
 
 :root[data-theme='dark'] {
-	--bg: #121413;
-	--ink: #f1f1ee;
-	--text: #d9dad6;
-	--muted: #a3a6a1;
-	--line: #2c302d;
-	--line-strong: #e8e8e4;
-	--surface: #1b1f1c;
-	--accent: #9cc7ab;
-	--accent-soft: #24352b;
+	--bg: #131313;
+	--ink: #f1f1f1;
+	--text: #d9d9d9;
+	--muted: #a3a3a3;
+	--line: #2e2e2e;
+	--line-strong: #e8e8e8;
+	--surface: #1d1d1d;
+	--accent: #a5bddb;
+	--accent-soft: #3a4a60;
 
 	color-scheme: dark;
 }

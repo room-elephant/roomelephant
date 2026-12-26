@@ -1,13 +1,18 @@
 ---
 title: Ambertile
+seoTitle: "Ambertile: Claude Code session manager for the macOS menu bar"
 tagline: Know which Claude Code session needs you.
 description: A Claude Code plugin and macOS menu bar app that shows all your sessions in one place, and tells you when one is waiting for you.
 started: 2026-12-17
 stack: [Swift, Python, Claude Code hooks]
+category: DeveloperApplication
+runsOn: macOS
 repo: room-elephant/ambertile
 logo: ../../assets/projects/ambertile.svg
 cover: ../../assets/projects/ambertile-demo.webp
+coverAlt: "The Ambertile panel open from the macOS menu bar over a terminal, listing the Claude Code sessions that need you, are running or are idle"
 socialImage: ../../assets/projects/ambertile-preview.png
+socialImageAlt: "Ambertile notifications and its menu bar panel, showing two Claude Code sessions that need you"
 quickstart:
   label: Run in Claude Code, one at a time
   code: |-

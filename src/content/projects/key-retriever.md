@@ -1,9 +1,12 @@
 ---
 title: Key Retriever
+seoTitle: "Key Retriever: localStorage, sessionStorage and cookie viewer"
 tagline: Your storage keys, one click away.
 description: A browser extension to watch the session, local and cookie storage keys you care about, without digging through the dev console.
 started: 2023-06-29
 stack: [JavaScript, Chrome extension, Firefox add-on]
+category: DeveloperApplication
+runsOn: Chrome, Firefox
 repo: Room-Elephant/extension-chrome-key-retriever
 links:
   - label: Chrome Web Store
@@ -26,19 +29,43 @@ order: 5
 tags: [javascript, chrome-extension, localstorage, sessionstorage, cookiestorage]
 ---
 
-## 🐶 Description
-Tired of scavenging daily your dev console for your most used keys? Look no further! With Key Retriever extension, you're just one click away from accessing your most important session, local, or cookie storage keys.
+Some storage keys you check many times a day: an auth token, a feature flag, a session ID. Key Retriever keeps the ones you choose in a list behind a toolbar button, so you can read, copy or change them on the page you have open.
 
-Say goodbye to console struggles! Choose and add your keys to Key Retriever, and watch the magic unfold. Easily view, copy, or modify their values, all without sifting through the dev console chaos.
+## 🏃 Quick start
 
-Oh, and there's more! No more JSON digging for a single key - Key Retriever lets you map those sub keys directly. And for those pesky unreadable names, don't fret! Give them aliases for a clear understanding of what each key represents.
+1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/key-retriever/fohkmpiceldnikhpoohmddgbodbnhmfl) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/key-retriever/).
+2. Open the page you are working on, click the Key Retriever icon and choose **Add key**.
+3. Pick session storage, local storage or cookies, then enter the key's name and an alias for the list.
 
-🎨 You can check other promotional material [here](https://github.com/Room-Elephant/extension-chrome-key-retriever/tree/main/docs)
+You add a key once. The list is the same on every site, and shows the values of the page you are on.
 
-## 🗃️ Supported storage types
+## ✏️ View and edit localStorage without DevTools
 
-&nbsp;&nbsp;&nbsp;&nbsp; 🗂️ Session storage
+Open the menu next to a key and choose **View value** to read it, or **Set value** to change it. **Apply** writes the new value to the page's storage. If the key doesn't exist yet, it is created. Session storage works the same way.
 
-&nbsp;&nbsp;&nbsp;&nbsp; 📦 Local storage
+To copy a value, click the copy button next to its name. The button only appears when the key has a value on the current page.
 
-&nbsp;&nbsp;&nbsp;&nbsp; 🍪 Cookies - including http only cookies
+Values are read when you open the extension. If the page changes one while it is open, use the refresh button at the top.
+
+## 🧩 Read one value inside a JSON key
+
+Apps often keep a whole object under a single key:
+
+```json
+{ "token": "eyJhbGciOi...", "locale": "en", "theme": "dark" }
+```
+
+Enter `token` as the **Sub-key** when you add the key, and Key Retriever shows, copies and changes only that value. The rest of the object stays as it was.
+
+## 🍪 See and edit http-only cookies
+
+Scripts on a page can't read http-only cookies, so `document.cookie` leaves them out. Key Retriever reads cookies through the browser instead, so you can view, copy and change those too.
+
+## 🎯 Scope
+
+- Key Retriever shows the keys you add. It doesn't list everything a site has stored.
+- A sub-key is one level deep: `token` works, `user.token` doesn't.
+- A changed sub-key is saved as text, so `true` becomes `"true"`.
+- **Delete key** removes a key from your list, not from the site.
+
+Found a problem or missing something? [Open an issue](https://github.com/Room-Elephant/extension-chrome-key-retriever/issues/new).

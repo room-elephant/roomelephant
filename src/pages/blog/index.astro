@@ -8,7 +8,7 @@ const tags = collectTags(posts);
 const byYear = Map.groupBy(posts, (p) => p.data.pubDate.getFullYear());
 ---
 
-<BaseLayout title="Writing" description="Every post on Room Elephant, newest first.">
+<BaseLayout title="Writing" description="Every post on Room Elephant, newest first." noindex={posts.length === 0}>
 	<div class="container">
 		<header class="page-head">
 			<h1>Writing</h1>

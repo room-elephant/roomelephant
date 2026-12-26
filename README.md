@@ -36,16 +36,23 @@ Add a file to `src/content/projects/`. A project page is the product page: a pit
 ```yaml
 ---
 title: Elephlink
+seoTitle: "Elephlink: Cloudflare DDNS client for Docker"   # title in search results: what it does, in about 60 characters
 tagline: Your home network, on your own domain.   # big line at the top
-description: One-line summary.
+description: One-line summary.   # also shown in search results
 draft: true                 # optional: only visible in `npm run dev`
 started: 2025-06-24
 stack: [Java 21, Docker]
+category: UtilitiesApplication   # or DeveloperApplication; for search engines
+runsOn: Docker              # for search engines, e.g. "macOS, Linux"
 repo: Room-Elephant/ElephLink   # stars, last commit, licence and release are fetched at build time
 links:                      # pitch buttons; the first one is the main call to action
   - { label: Docker image, url: https://hub.docker.com/r/roomelephant/elephlink }
 logo: ../../assets/projects/elephlink.png
 screenshot: ../../assets/projects/preview.png   # optional, shown beside the pitch
+cover: ../../assets/projects/cover.png          # optional, wide picture under the features
+coverAlt: What the cover shows.                 # required with cover
+socialImage: ../../assets/projects/social.png   # optional, 1280×640, for shared links and project cards
+socialImageAlt: What the social image shows.    # required with socialImage
 quickstart:                 # optional, shown when there is no screenshot
   label: Run it with Docker
   code: docker run roomelephant/elephlink:latest
@@ -58,6 +65,14 @@ tags: [java, dns]
 ```
 
 GitHub figures come from the public API without a token (60 requests an hour). If a request fails, the build carries on without them.
+
+## Search engines
+
+Pages with `noindex` on their layout stay out of search results and the sitemap: search, 404, the tag pages, and the blog index until there is a post. `public/robots.txt` must not block them, or search engines never see the tag.
+
+## Logo
+
+`scripts/logo.mjs` draws the logo. Change its colours or shapes there, then run `npm run logo` to update the favicon and the iPhone icon in `public/`. To export it as a PNG of any size: `npm run logo -- 1024 ~/Desktop/logo.png`.
 
 ## Settings
 
