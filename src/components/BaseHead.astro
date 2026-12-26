@@ -22,7 +22,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const { title, seoTitle, description, type = 'website', noindex = false } = Astro.props;
 const fullTitle = seoTitle ?? `${title} · ${SITE_TITLE}`;
 const image = Astro.props.image ?? defaultImage;
-const imageAlt = Astro.props.image ? Astro.props.imageAlt : `${SITE_TITLE}. ${SITE_HEADLINE.join(' ')}`;
+const imageAlt = Astro.props.image ? Astro.props.imageAlt : `The ${SITE_TITLE} logo, an elephant breaking out of its room, beside the words “${SITE_HEADLINE.join(' ')}”`;
 ---
 
 <meta charset="utf-8" />
