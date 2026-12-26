@@ -45,7 +45,7 @@ export default defineConfig({
 	build: { inlineStylesheets: 'always' },
 	integrations: [mdx(), sitemap({ filter: isIndexed })],
 	fonts: [
-		latinFont('Fraunces', 'fraunces', '--font-display', '100 900', ['Georgia', 'serif']),
+		latinFont('Gabarito', 'gabarito', '--font-display', '400 900', ['system-ui', '-apple-system', 'sans-serif']),
 		latinFont('Inter', 'inter', '--font-body', '100 900', ['system-ui', '-apple-system', 'sans-serif']),
 		latinFont('JetBrains Mono', 'jetbrains-mono', '--font-mono', '100 800', ['ui-monospace', 'monospace']),
 	],
