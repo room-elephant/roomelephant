@@ -1,11 +1,10 @@
 ---
-title: Elephlink
+title: ElephLink
 tagline: Your home network, on your own domain.
-description: A lightweight Dynamic DNS client that uses the Cloudflare API to keep your domain pointing at your home network.
-status: active
+description: A small Dynamic DNS client for Cloudflare that keeps your domain pointing at your home network, even when your ISP changes your IP.
+status: maintenance
 started: 2025-06-24
-stack: [Java 21, Docker, Cloudflare API]
-role: Solo
+stack: [Java 25, GraalVM Native Image, Docker, Cloudflare API]
 repo: Room-Elephant/ElephLink
 links:
   - label: Docker image
@@ -17,109 +16,88 @@ quickstart:
     docker run -d \
       --name elephlink \
       --restart unless-stopped \
-      -v /path/to/config:/config \
+      -e ELEPHLINK_CLOUDFLARE_KEY=YOUR_CLOUDFLARE_API_TOKEN \
+      -e ELEPHLINK_CLOUDFLARE_ZONE_ID=YOUR_ZONE_ID \
+      -e ELEPHLINK_DNS_RECORDS=subdomain.yourdomain.com \
       roomelephant/elephlink:latest
 features:
-  - title: No static IP needed
-    text: Skip paying your ISP for a static address. Elephlink keeps your DNS records in step with whatever IP you get.
-  - title: Set and forget
-    text: Runs on a cron schedule, spots IP changes and updates your Cloudflare records in seconds.
-  - title: Flexible
-    text: Multiple domains and records, and your own choice of IP detection services.
-  - title: Secure
-    text: Works with scoped Cloudflare API tokens, so it only touches what it needs to.
+  - title: Always up to date
+    text: Checks your public IP every 5 minutes and updates your Cloudflare records when it changes.
+  - title: Homelab ready
+    text: Runs in Docker, like the rest of your homelab. Just one container.
   - title: Tiny footprint
-    text: Runs comfortably in a 15 MB Java heap, light enough for a small home server.
+    text: A native binary that uses about 8 MB of memory, light enough for a Raspberry Pi or a NAS.
+  - title: Set it and forget it
+    text: Rides out IP service and Cloudflare outages, and puts back records that someone changed by hand.
+  - title: Keeps your secrets
+    text: Scoped API tokens, secrets read from files, and never running as root.
 featured: true
 order: 1
 tags: [java, dns, cloudflare, dns-updater, self-hosting]
 ---
 
-Elephlink lets you reliably reach self-hosted services (a NAS, a media server, a smart home hub) through a custom domain, even when your Internet Service Provider gives you a dynamic IP address.
+ElephLink watches your public IP address and updates your Cloudflare DNS records when it changes, so your NAS, media server or smart home hub stays reachable at your own domain without paying for a static IP.
 
-## 🚀 Features
-
-- Seamless integration with the Cloudflare v4 API.
-- Supports multiple DNS records across different domains.
-- Periodic IP checking with cron-based scheduling.
-- Pluggable IP detection services using a configurable list of providers.
-- All configuration is external, making it perfect for containerized deployments.
-
-## ⚙️ How it Works
-
-1. **IP Detection**: Regularly checks your public IP using one or more external services (at your choice).
-2. **Cloudflare Validation**: Authenticates with Cloudflare and verifies your DNS records.
-3. **DNS Update**: If your public IP changes, automatically updates the specified Cloudflare DNS records.
-4. **Scheduling**: Runs on a user-defined schedule (e.g. every few minutes) using cron expressions.
-
-## 🏃 Getting Started
+## 🏃 Quick start
 
 ### Prerequisites
 
-- A Cloudflare account: https://dash.cloudflare.com/sign-up
-- A registered domain name managed by Cloudflare.
-- An `A` record created in your Cloudflare DNS dashboard that you want to keep updated. The initial IP can be a placeholder like `1.1.1.1`.
-- A Cloudflare API Token: https://dash.cloudflare.com/profile/api-tokens
+1. A domain managed by [Cloudflare](https://dash.cloudflare.com/sign-up).
+2. An `A` record for each name you want to keep updated. The initial IP can be a placeholder:
 
-| Type | Name       | Content | Proxy status | TTL  | 
-|------|------------|---------|--------------|------|
-| A    | domain.com | 1.1.1.1 | Proxied      | Auto |
+   | Type | Name       | Content | Proxy status | TTL  |
+   |------|------------|---------|--------------|------|
+   | A    | domain.com | 1.1.1.1 | Proxied      | Auto |
 
-### Running on Docker
+3. A [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens) with the `Zone.DNS: Edit` permission.
+4. Your Zone ID, found on the domain's "Overview" page in the Cloudflare dashboard.
 
-1. **Running in Docker**
+### Run it
 
-```bash
-docker run \
-  --name elephlink \
-  --restart unless-stopped \
-  -v /path/to/config/dir/:/config \
-  -e JAVA_OPTS=-Xmx15m \
-  roomelephant/elephlink:latest
-```
+The image is published to Docker Hub as `roomelephant/elephlink` and to the GitHub Container Registry as `ghcr.io/room-elephant/elephlink`.
 
-or
+To run it with Docker Compose, keeping the token in a secret:
 
 ```yml
 services:
   elephlink:
     image: roomelephant/elephlink:latest
-    volumes:
-      - /path/to/config/dir/cloudflare.yml:/config/cloudflare.yml
-      - /path/to/config/dir/ip-services.yml:/config/ip-services.yml
-      - /path/to/config/dir/dns-records.yml:/config/dns-records.yml
+    restart: unless-stopped
+    environment:
+      ELEPHLINK_CLOUDFLARE_KEY_FILE: /run/secrets/cloudflare_key
+      ELEPHLINK_CLOUDFLARE_ZONE_ID: YOUR_ZONE_ID
+      ELEPHLINK_DNS_RECORDS: subdomain.yourdomain.com,another.yourdomain.com
+    secrets:
+      - cloudflare_key
+
+secrets:
+  cloudflare_key:
+    file: ./cloudflare_key.txt
 ```
 
-2. **Configuration**
+ElephLink checks your configuration and records, updates them right away, then keeps running on the schedule. When it works, the logs (`docker compose logs elephlink`) show:
 
-The application will validate your configuration, verify the DNS records in Cloudflare and start the update schedule.
-
-Create three YAML configuration files. You can start by copying the examples from `src/main/resources/`.
-
-[cloudflare.yml](https://github.com/Room-Elephant/ElephLink/blob/main/src/main/resources/cloudflare.yml): This file handles your Cloudflare API credentials.
-
-```yml
-# The email associated with your Cloudflare account.
-email: user@example.com
-# Your Cloudflare API token or Global API key.
-key: YOUR_CLOUDFLARE_API_TOKEN
-# The Zone Identifier for your domain, found on the "Overview" page in the Cloudflare dashboard.
-zoneIdentifier: YOUR_ZONE_ID
+```
+Starting Elephlink ...
+Running now, then on the schedule '*/5 * * * *'.
+Current external IP address is 203.0.113.7.
+Successfully updated cloudflare record 'subdomain.yourdomain.com' to use ip 203.0.113.7 instead of 1.1.1.1.
 ```
 
-[dns-records.yml](https://github.com/Room-Elephant/ElephLink/blob/main/src/main/resources/dns-records.yml): This file defines which DNS records to update and how often.
+## ⚙️ Configuration
 
-```yml
-# A list of DNS records you want ElephLink to manage.
-records:
-  - subdomain.yourdomain.com
-  - another.yourdomain.com
-# UNIX Cron Expression for the update schedule.
-# This example runs every day at 04:00 AM
-cron-expression: "0 4 * * *"
-# Timeout for requesting and updating dns records
-timeout-in-milliseconds: 3000 # default 1000 milliseconds
-```
+ElephLink is configured with environment variables. Any of them can also be read from a file by adding `_FILE` to its name, e.g. `ELEPHLINK_CLOUDFLARE_KEY_FILE=/run/secrets/cloudflare_key`.
+
+| Environment variable                 | Required | Default       | Description                                                                                                                                                                                                     |
+|--------------------------------------|----------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ELEPHLINK_CLOUDFLARE_KEY`           | yes      |               | A Cloudflare API token with the `Zone.DNS: Edit` permission for the zone. Global API keys are not supported.                                                                                                    |
+| `ELEPHLINK_CLOUDFLARE_ZONE_ID`       | yes      |               | The Zone ID of your domain.                                                                                                                                                                                     |
+| `ELEPHLINK_DNS_RECORDS`              | yes      |               | Comma-separated DNS records to keep updated. They must all belong to the zone.                                                                                                                                  |
+| `ELEPHLINK_CRON_EXPRESSION`          | no       | `*/5 * * * *` | UNIX cron expression for the update schedule. The default runs every 5 minutes.                                                                                                                                 |
+| `ELEPHLINK_DNS_TIMEOUT_SECONDS`      | no       | `5`           | Timeout for requesting and updating DNS records.                                                                                                                                                                |
+| `ELEPHLINK_REFRESH_INTERVAL_SECONDS` | no       | `3600`        | How often to re-check the records in Cloudflare when the IP has not changed. Records are always checked when the IP changes.                                                                                    |
+| `ELEPHLINK_IP_SERVICES`              | no       | `https://api.ipify.org, https://ipv4.icanhazip.com, https://ipinfo.io/ip`    | Comma-separated web services that return your public IP address as plain text, tried in order until one succeeds. |
+| `ELEPHLINK_IP_TIMEOUT_SECONDS`       | no       | `5`           | Timeout for requesting the external IP.                                                                                                                                                                         |
 
 A quick guide to cron expressions:
 
@@ -130,95 +108,11 @@ A quick guide to cron expressions:
  │ │ │ ┌───────────── month (1 - 12 or JAN-DEC)
  │ │ │ │ ┌───────────── day of week (0 - 6 or SUN-SAT, 0 = Sunday)
  │ │ │ │ │
- │ │ │ │ │
  * * * * *
 ```
 
-[ip-services.yml](https://github.com/Room-Elephant/ElephLink/blob/main/src/main/resources/ip-services.yml): A list of web services that return your public IP address as plain text. ElephLink will try them in order until one succeeds.
+## 🎯 Scope
 
-```yml
-# A list of plaintext IP reflector services.
-services:
-  - https://api.ipify.org
-  - https://icanhazip.com
-  - https://ipinfo.io/ip
-# Timeout for requesting external ip
-timeout-in-milliseconds: 1000 # default 1000 milliseconds
-```
+ElephLink updates IPv4 `A` records in one Cloudflare zone, with exactly one `A` record per name. IPv6 (`AAAA`) records are left untouched.
 
-### Running Java
-
-1. **Download jar**
-
-Download jar from the release notes: https://github.com/Room-Elephant/ElephLink/releases
-
-```bash
-wget https://github.com/Room-Elephant/ElephLink/releases/download/v1.0.1/elephlink-1.0.1.jar
-```
-
-2. **Run the Application**
-
-Requires Java 21 or higher.
-
-```bash
-java -jar elephlink-1.0.1.jar \
-   --cloudflare-file=path/to/cloudflare.yaml \
-   --dns-records-file=path/to/dns-records.yaml \
-   --ip-service-file=path/to/ip-services.yaml
-```
-
-If your configuration files are in the same directory as the JAR, you can omit the arguments:
-
-```bash
-java -jar elephlink-1.0.1.jar
-```
-
-### Build locally
-
-1. **Build from Source**
-
-```bash
-git clone https://github.com/Room-Elephant/ElephLink.git
-cd ElephLink
-mvn clean install
-```
-
-2. **Run java application**
-
-Use IntelliJ configuration [.run/Main.run.xml](https://github.com/Room-Elephant/ElephLink/blob/main/.run/Main.run.xml) to run locally.
-Or use the configuration provided above.
-
-2. **Build the Docker image**
-
-```bash
-docker build -t elephlink .
-```
-
-3. **Run the container**
-   Place your configuration files (cloudflare.yaml, dns-records.yaml, ip-services.yaml) in a single directory (e.g., ./config). Then, run the
-   container with that directory mounted as a volume.
-
-```bash
-docker run --name elephlink \
-  -v $(pwd)/src/main/resources:/config \
-  --restart always \
-  -e JAVA_OPTS=-Xmx15m -XX:+UseSerialGC \
-  elephlink
-```
-
-### Troubleshooting
-
-You can use `-Dlog.level=DEBUG` to activate debugging logs. On docker, you can use the env variable `JAVA_OPTS` to pass the logging level.
-
-## 🤝 Contributing
-
-Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
-
-## 🙇‍♂️ Acknowledgments
-
-This project was inspired by the functionality of
-the [K0p1-Git/cloudflare-ddns-updater](https://github.com/K0p1-Git/cloudflare-ddns-updater) bash script.
-
-## License
-
-This project is licensed under the MIT License. See the LICENSE file for details.
+If you choose your own IP services, pick ones that answer over IPv4, like `api.ipify.org`.

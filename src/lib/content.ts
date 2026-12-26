@@ -57,6 +57,7 @@ export function collectTags(entries: { data: { tags: string[] } }[]): { tag: str
 export const STATUS_LABEL: Record<Project['data']['status'], string> = {
 	active: 'Active',
 	ongoing: 'Ongoing',
+	maintenance: 'Maintenance',
 	paused: 'Paused',
 	done: 'Done',
 	archived: 'Archived',
