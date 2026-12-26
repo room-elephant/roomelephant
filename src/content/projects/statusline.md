@@ -3,7 +3,7 @@ title: statusline.sh
 tagline: See what Claude Code is doing, and what it costs.
 description: A status line for Claude Code, in a single bash script, that shows your branch, model, context, spending and usage limits while you work.
 started: 2026-06-11
-stack: [Bash, jq]
+stack: [Bash, jq, Claude Code CLI]
 repo: room-elephant/statusline.sh
 cover: ../../assets/projects/statusline-cover.png
 quickstart:
