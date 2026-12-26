@@ -56,6 +56,8 @@ const projects = defineCollection({
 			socialImageAlt: z.string().optional(),
 			/** Product screenshot shown in the pitch at the top of the page. */
 			screenshot: z.optional(image()),
+			/** Describes the screenshot. Required with `screenshot`. */
+			screenshotAlt: z.string().optional(),
 			/** A short command shown in the pitch, e.g. how to install or run it. */
 			quickstart: z.object({ label: z.string().default('Quick start'), code: z.string() }).optional(),
 			/** Selling points shown as cards under the pitch. */
@@ -67,7 +69,8 @@ const projects = defineCollection({
 			tags: z.array(z.string()).default([]),
 		})
 			.refine((p) => !p.cover || p.coverAlt, { path: ['coverAlt'], message: 'Describe the cover image' })
-			.refine((p) => !p.socialImage || p.socialImageAlt, { path: ['socialImageAlt'], message: 'Describe the social image' }),
+			.refine((p) => !p.socialImage || p.socialImageAlt, { path: ['socialImageAlt'], message: 'Describe the social image' })
+			.refine((p) => !p.screenshot || p.screenshotAlt, { path: ['screenshotAlt'], message: 'Describe the screenshot' }),
 });
 
 export const collections = { blog, projects };

@@ -49,6 +49,7 @@ links:                      # pitch buttons; the first one is the main call to a
   - { label: Docker image, url: https://hub.docker.com/r/roomelephant/elephlink }
 logo: ../../assets/projects/elephlink.png
 screenshot: ../../assets/projects/preview.png   # optional, shown beside the pitch
+screenshotAlt: What the screenshot shows.       # required with screenshot
 cover: ../../assets/projects/cover.png          # optional, wide picture under the features
 coverAlt: What the cover shows.                 # required with cover
 socialImage: ../../assets/projects/social.png   # optional, 1280×640, for shared links and project cards
