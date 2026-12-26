@@ -15,7 +15,7 @@ export interface RepoInfo {
 
 const cache = new Map<string, Promise<RepoInfo | null>>();
 
-async function gh(path: string): Promise<any | null> {
+async function gh(path: string): Promise<any> {
 	const headers: Record<string, string> = {
 		Accept: 'application/vnd.github+json',
 		'User-Agent': 'roomelephant-site-build',
