@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
 import PostItem from '../components/PostItem.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { SITE_DESCRIPTION, SITE_INTRO, SITE_TITLE } from '../consts';
+import { SITE_DESCRIPTION, SITE_HEADLINE, SITE_INTRO, SITE_TITLE } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts, getProjects, postsForProject, readingTime } from '../lib/content';
 
@@ -28,7 +28,7 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
 	<div class="container">
 		<section class="intro">
-			<h1>{SITE_DESCRIPTION}</h1>
+			<h1>{SITE_HEADLINE.map((line) => <span>{line} </span>)}</h1>
 			<p>{SITE_INTRO}</p>
 		</section>
 
@@ -106,7 +106,7 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 
 <style>
 	.intro {
-		max-width: 780px;
+		max-width: 900px;
 		padding: 40px 0 36px;
 	}
 	.intro h1 {
@@ -114,6 +114,9 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 		font-size: clamp(32px, 4vw, 44px);
 		line-height: 1.07;
 		letter-spacing: -0.02em;
+	}
+	.intro h1 span {
+		display: block;
 	}
 	.intro p {
 		margin: 16px 0 0;

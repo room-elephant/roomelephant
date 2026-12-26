@@ -1,11 +1,13 @@
 // Site-wide settings. Edit these to change what appears across the site.
 
 export const SITE_TITLE = 'Room Elephant';
-export const SITE_DESCRIPTION = 'Notes on the things I build, and how they went.';
+/** The big homepage heading, one item per line. */
+export const SITE_HEADLINE = ['Just tools.', 'And maybe the story of how they went.'];
+export const SITE_DESCRIPTION = SITE_HEADLINE.join(' ');
 
 /** One line under the big homepage heading. */
 export const SITE_INTRO =
-	'Software projects, the decisions behind them, and what I learned building them.';
+	'Made for your home server, your browser and your Claude Code sessions.';
 
 export const SOCIAL = {
 	github: 'https://github.com/Room-Elephant',
