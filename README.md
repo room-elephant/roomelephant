@@ -6,6 +6,7 @@ Source for [roomelephant.com](https://roomelephant.com), built with [Astro](http
 npm install
 npm run dev      # http://localhost:4321 (drafts are visible here)
 npm run build    # output in dist/ (drafts are left out)
+npm run check    # type check; pull requests must pass this and the build
 ```
 
 The previous Hugo site is preserved at the `hugo-final` tag.
