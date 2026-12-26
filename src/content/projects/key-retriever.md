@@ -5,7 +5,6 @@ description: A browser extension to watch the session, local and cookie storage 
 status: done
 started: 2023-06-29
 stack: [JavaScript, Chrome extension, Firefox add-on]
-role: Solo
 repo: Room-Elephant/extension-chrome-key-retriever
 links:
   - label: Chrome Web Store
@@ -44,13 +43,3 @@ Oh, and there's more! No more JSON digging for a single key - Key Retriever lets
 &nbsp;&nbsp;&nbsp;&nbsp; 📦 Local storage
 
 &nbsp;&nbsp;&nbsp;&nbsp; 🍪 Cookies - including http only cookies
-
-## ⚙️ Enhancements and issues
-
-For any enhancement or issue you can open a new ticket [here](https://github.com/Room-Elephant/extension-chrome-key-retriever/issues/new).
-
-## 🙇 Thanks to
-
-Extension icon by Chanut-is-Industries and you can find it at [Golden retriever icons](https://www.flaticon.com/free-icons/golden-retriever) on Flaticon
-
-Empty page image by brgfx and you can find it at [Image by brgfx](https://www.freepik.com/free-vector/dog-digging-dirt-white-background_18973243.htm#query=golden%20retriever%20bone&position=26&from_view=search&track=ais) on Freepik
