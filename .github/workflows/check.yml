@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22 # What withastro/action uses to deploy.
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm run build
         env:
