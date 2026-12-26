@@ -1,0 +1,326 @@
+---
+import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import Comments from '../components/Comments.astro';
+import FactSheet, { type Fact } from '../components/FactSheet.astro';
+import PostItem from '../components/PostItem.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import TagList from '../components/TagList.astro';
+import { getPosts, postsForProject, type Project } from '../lib/content';
+import { getRepoInfo } from '../lib/github';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	project: Project;
+	headings: MarkdownHeading[];
+}
+const { project, headings } = Astro.props;
+const { data } = project;
+const devlog = postsForProject(await getPosts(), project.id);
+const repo = data.repo ? await getRepoInfo(data.repo) : null;
+const repoUrl = repo?.url ?? (data.repo ? `https://github.com/${data.repo}` : undefined);
+
+const relative = (d: Date) => {
+	const days = Math.round((Date.now() - d.valueOf()) / 86_400_000);
+	const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+	if (days < 30) return rtf.format(-days, 'day');
+	if (days < 365) return rtf.format(-Math.round(days / 30), 'month');
+	return rtf.format(-Math.round(days / 365), 'year');
+};
+
+const facts: Fact[] = [
+	...(data.draft ? [{ k: 'Visibility', v: 'Draft' }] : []),
+	...(data.stack.length ? [{ k: 'Stack', v: data.stack.join(', ') }] : []),
+	...(repo?.latestRelease ? [{ k: 'Latest release', v: repo.latestRelease.tag, href: repo.latestRelease.url }] : []),
+	...(repo ? [{ k: 'Stars', v: `★ ${repo.stars}` }] : []),
+	...(repo ? [{ k: 'Last commit', v: relative(repo.pushedAt) }] : []),
+	...(repo?.license ? [{ k: 'License', v: repo.license }] : []),
+	{ k: 'Started', v: data.started },
+];
+// Pitch buttons: the product's own links first (store, Docker…), then GitHub.
+const actions = [...data.links, ...(repoUrl ? [{ label: 'GitHub', url: repoUrl }] : [])];
+const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
+const hasVisual = !!(data.screenshot || data.quickstart);
+---
+
+<BaseLayout title={data.title} description={data.tagline ?? data.description} image={data.socialImage ?? data.screenshot ?? data.cover ?? data.logo}>
+	<article class="container">
+		<header class:list={['hero', { split: hasVisual }]}>
+			<div class="pitch">
+				<div class="title-row">
+					{data.logo && <Image class="logo" src={data.logo} alt="" width={144} />}
+					<h1>{data.title}</h1>
+				</div>
+				{data.tagline && <p class="tagline">{data.tagline}</p>}
+				<p class="dek">{data.description}</p>
+				{
+					actions.length > 0 && (
+						<div class="actions">
+							{actions.map((a, i) => (
+								<a class:list={['btn', { primary: i === 0 }]} href={a.url}>
+									{a.label}
+								</a>
+							))}
+						</div>
+					)
+				}
+			</div>
+			{
+				data.screenshot ? (
+					<Image class="shot" src={data.screenshot} alt={`${data.title} screenshot`} width={1200} />
+				) : (
+					data.quickstart && (
+						<div class="quick">
+							<p class="eyebrow">{data.quickstart.label}</p>
+							<pre data-copy><code>{data.quickstart.code}</code></pre>
+						</div>
+					)
+				)
+			}
+		</header>
+
+		{
+			data.features.length > 0 && (
+				<section class="features" aria-labelledby="features-title">
+					<h2 id="features-title" class="eyebrow">Why {data.title}</h2>
+					<ul>
+						{data.features.map((f) => (
+							<li>
+								<h3>{f.title}</h3>
+								<p>{f.text}</p>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		{data.cover && <Image class="cover" src={data.cover} alt="" width={1200} />}
+
+		<div class="page">
+			<div class="body">
+				<div class="prose">
+					<slot />
+				</div>
+
+				{
+					devlog.length > 0 && (
+						<section class="devlog" aria-labelledby="devlog">
+							<h2 id="devlog">Devlog</h2>
+							<p class="meta">How {data.title} was built and how it changed, newest first.</p>
+							<ol>
+								{devlog.map((p) => (
+									<li>
+										<PostItem post={p} hideProject />
+									</li>
+								))}
+							</ol>
+						</section>
+					)
+				}
+
+				<div class="foot">
+					<TagList tags={data.tags} />
+					<Comments />
+				</div>
+			</div>
+
+			<aside>
+				<FactSheet facts={facts} note={repo ? 'GitHub figures as of the last site build.' : undefined} />
+				<div class="sticky"><TableOfContents headings={headings} extra={extraToc} /></div>
+			</aside>
+		</div>
+	</article>
+</BaseLayout>
+
+<style>
+	/* ---------- Pitch ---------- */
+	.hero {
+		padding: 36px 0 48px;
+	}
+	.hero.split {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		align-items: center;
+		gap: 40px 56px;
+	}
+	.pitch {
+		max-width: 760px;
+	}
+	.tagline {
+		margin: 18px 0 0;
+		font-family: var(--font-display);
+		font-size: clamp(24px, 3vw, 32px);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		color: var(--ink);
+		text-wrap: balance;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 24px;
+	}
+	.shot {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 10px;
+		border: 1px solid var(--line);
+		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+	}
+	.quick {
+		padding: 22px;
+		border-radius: 10px;
+		background: var(--surface);
+	}
+	.quick pre {
+		margin: 12px 0 0;
+		padding: 16px 18px;
+		border-radius: 8px;
+		background: #161b18;
+		color: #e8ece9;
+		font: 14px/1.6 var(--font-mono);
+		overflow-x: auto;
+	}
+	.features {
+		padding: 32px 0 48px;
+		border-top: 1px solid var(--line-strong);
+	}
+	.features ul {
+		list-style: none;
+		margin: 20px 0 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+		gap: 28px 32px;
+	}
+	.features h3 {
+		margin: 0 0 6px;
+		font-size: 20px;
+	}
+	.features p {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.55;
+		color: var(--muted);
+	}
+
+	/* ---------- README + fact sheet ---------- */
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 240px;
+		column-gap: 48px;
+		padding-top: 40px;
+		border-top: 1px solid var(--line-strong);
+	}
+	.body {
+		min-width: 0;
+	}
+	.title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 18px;
+	}
+	.logo {
+		width: 52px;
+		height: 52px;
+		object-fit: contain;
+		padding: 6px;
+		border-radius: 14px;
+		background: #ffffff;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(34px, 4.5vw, 48px);
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	.dek {
+		margin: 14px 0 0;
+		font-size: 17px;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.cover {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-height: 560px;
+		object-fit: cover;
+		object-position: top;
+		border-radius: 6px;
+		margin-bottom: 36px;
+	}
+	aside {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		align-self: stretch;
+	}
+	.sticky {
+		position: sticky;
+		top: 24px;
+	}
+	.btn {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0 20px;
+		border: 1px solid var(--line-strong);
+		border-radius: 6px;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+		text-align: center;
+	}
+	.btn.primary {
+		background: var(--ink);
+		color: var(--bg);
+	}
+	.btn.primary:hover {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--bg);
+	}
+	.devlog {
+		margin-top: 64px;
+	}
+	.devlog h2 {
+		margin: 0;
+		font-size: 26px;
+	}
+	.devlog ol {
+		list-style: none;
+		margin: 20px 0 0 4px;
+		padding: 0;
+		border-left: 2px solid var(--accent-soft);
+	}
+	.devlog li {
+		padding: 4px 0 20px 22px;
+	}
+	.foot {
+		margin-top: 48px;
+	}
+	@media (max-width: 911px) {
+		/* Stacked: pitch, features, fact sheet, then the README. The table of contents is hidden. */
+		.hero.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.page {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		aside {
+			order: -1;
+			margin-bottom: 40px;
+		}
+		.sticky {
+			display: none;
+		}
+	}
+</style>

@@ -1,0 +1,61 @@
+import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const blog = defineCollection({
+	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			description: z.string(),
+			pubDate: z.coerce.date(),
+			updatedDate: z.coerce.date().optional(),
+			heroImage: z.optional(image()),
+			/** Drafts show up in `astro dev` but are left out of the built site. */
+			draft: z.boolean().default(false),
+			/** Pin a post as the homepage's featured post. Otherwise the newest is featured. */
+			featured: z.boolean().default(false),
+			tags: z.array(z.string()).default([]),
+			/** Links the post to a project: it then appears in that project's devlog. */
+			project: reference('projects').optional(),
+			/** Groups posts into a numbered series. */
+			series: z.object({ name: z.string(), part: z.number().int().positive() }).optional(),
+			/** Show the "On this page" table of contents. */
+			toc: z.boolean().default(true),
+		}),
+});
+
+const projects = defineCollection({
+	loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			/** One-line pitch shown large at the top of the project page. */
+			tagline: z.string().optional(),
+			description: z.string(),
+			/** Drafts show up in `astro dev` but are left out of the built site. */
+			draft: z.boolean().default(false),
+			started: z.coerce.date(),
+			stack: z.array(z.string()).default([]),
+			/** GitHub repository as "owner/name". Stars and last commit are fetched at build time. */
+			repo: z.string().optional(),
+			links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+			logo: z.optional(image()),
+			cover: z.optional(image()),
+			/** Still image for shared links and the projects page, when the page's own images don't suit, e.g. an animated cover. */
+			socialImage: z.optional(image()),
+			/** Product screenshot shown in the pitch at the top of the page. */
+			screenshot: z.optional(image()),
+			/** A short command shown in the pitch, e.g. how to install or run it. */
+			quickstart: z.object({ label: z.string().default('Quick start'), code: z.string() }).optional(),
+			/** Selling points shown as cards under the pitch. */
+			features: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+			/** Featured projects are listed on the homepage. */
+			featured: z.boolean().default(false),
+			/** Lower numbers come first. */
+			order: z.number().default(100),
+			tags: z.array(z.string()).default([]),
+		}),
+});
+
+export const collections = { blog, projects };

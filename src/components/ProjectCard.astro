@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../lib/content';
+
+interface Props {
+	project: Project;
+	postCount?: number;
+	/** Show the project's picture, or its logo, above the text. */
+	picture?: boolean;
+}
+const { project, postCount = 0, picture = false } = Astro.props;
+const { data } = project;
+const image = data.socialImage ?? data.screenshot ?? data.cover;
+const meta = [data.draft && 'Draft', data.stack.slice(0, 3).join(', '), postCount > 0 && `${postCount} post${postCount === 1 ? '' : 's'}`]
+	.filter(Boolean)
+	.join(' · ');
+---
+
+<a class="card" href={`/projects/${project.id}/`}>
+	{picture && image && <Image class="picture" src={image} alt="" width={960} />}
+	{
+		picture && !image && data.logo && (
+			<span class="picture logo">
+				<Image src={data.logo} alt="" width={400} />
+			</span>
+		)
+	}
+	<span class="name">{data.title}</span>
+	<span class="desc">{data.description}</span>
+	{meta && <span class="meta">{meta}</span>}
+</a>
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 18px 20px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		text-decoration: none;
+		color: var(--ink);
+		transition: border-color 0.15s;
+	}
+	.card:hover {
+		border-color: var(--accent);
+		color: var(--ink);
+	}
+	.picture {
+		width: calc(100% + 40px);
+		max-width: none;
+		height: auto;
+		margin: -18px -20px 10px;
+		aspect-ratio: 2;
+		object-fit: cover;
+		object-position: top;
+		border-bottom: 1px solid var(--line);
+		border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+	}
+	.logo {
+		display: grid;
+		place-items: center;
+		/* Light in both themes, as logos are drawn for a light background. */
+		background: #dfe8e2;
+	}
+	.logo img {
+		width: 36%;
+		height: auto;
+	}
+	.name {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 20px;
+		line-height: 1.2;
+	}
+	.desc {
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--text);
+	}
+</style>

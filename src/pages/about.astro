@@ -1,0 +1,54 @@
+---
+import FactSheet from '../components/FactSheet.astro';
+import { SOCIAL } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects } from '../lib/content';
+
+const projects = await getProjects();
+const since = Math.min(...projects.map((p) => p.data.started.getUTCFullYear()));
+const facts = [
+	{ k: 'Published', v: String(projects.length), href: '/projects/' },
+	{ k: 'Building since', v: String(since) },
+	{ k: 'Languages', v: 'Java, Kotlin, Swift, Go, Python, C#, JavaScript, Bash' },
+	{ k: 'Code', v: 'GitHub', href: SOCIAL.github },
+];
+---
+
+<BaseLayout title="About" description="Room Elephant is a room called Elephant. It’s where we go to make things.">
+	<div class="container">
+		<h1>About</h1>
+		<div class="page">
+			<div class="prose">
+				<p>Room Elephant is a room called Elephant. It’s where we go to make things.</p>
+				<p>The elephant outgrew the room a while ago. Some of it ended up here.</p>
+				<p>
+					Most of it started with one of us saying “this shouldn’t be so annoying”. The rest started with “I wonder if
+					we could”.
+				</p>
+				<p>The elephant is still growing.</p>
+			</div>
+			<aside><FactSheet facts={facts} /></aside>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	h1 {
+		margin: 36px 0 24px;
+		font-size: clamp(34px, 4.5vw, 46px);
+	}
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 240px;
+		align-items: start;
+		gap: 32px 48px;
+	}
+	.prose > :first-child {
+		margin-top: 0;
+	}
+	@media (max-width: 911px) {
+		.page {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

@@ -1,0 +1,12 @@
+---
+interface Props {
+	date: Date;
+	format?: 'short' | 'month';
+}
+
+const { date, format = 'short' } = Astro.props;
+const opts: Intl.DateTimeFormatOptions =
+	format === 'month' ? { year: 'numeric', month: 'short' } : { year: 'numeric', month: 'short', day: 'numeric' };
+---
+
+<time datetime={date.toISOString()}>{date.toLocaleDateString('en-GB', opts)}</time>

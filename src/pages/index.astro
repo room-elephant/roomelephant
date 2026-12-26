@@ -1,0 +1,213 @@
+---
+import { Image } from 'astro:assets';
+import FormattedDate from '../components/FormattedDate.astro';
+import PostItem from '../components/PostItem.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE_DESCRIPTION, SITE_HEADLINE, SITE_INTRO, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, getProjects, postsForProject, readingTime } from '../lib/content';
+
+const posts = await getPosts();
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== featured).slice(0, 4);
+
+const allProjects = await getProjects();
+const featuredProjects = allProjects.filter((p) => p.data.featured);
+// Until there is a post, the projects take the whole page.
+const projects = posts.length === 0 ? allProjects.slice(0, 6) : (featuredProjects.length > 0 ? featuredProjects : allProjects).slice(0, 4);
+
+const seriesMap = new Map<string, number>();
+for (const p of posts) if (p.data.series) seriesMap.set(p.data.series.name, (seriesMap.get(p.data.series.name) ?? 0) + 1);
+const series = [...seriesMap.entries()].map(([name, count]) => ({
+	name,
+	count,
+	first: posts.filter((p) => p.data.series?.name === name).sort((a, b) => a.data.series!.part - b.data.series!.part)[0],
+}));
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<div class="container">
+		<section class="intro">
+			<h1>{SITE_HEADLINE.map((line) => <span>{line} </span>)}</h1>
+			<p>{SITE_INTRO}</p>
+		</section>
+
+		<div class="columns">
+			{
+				posts.length > 0 && (
+					<section class="writing" aria-labelledby="latest">
+						<div class="section-head">
+							<h2 id="latest" class="eyebrow">Latest writing</h2>
+							<a href="/blog/">All posts →</a>
+						</div>
+
+						{
+							featured && (
+								<article class="featured">
+									{featured.data.heroImage && (
+										<a href={`/blog/${featured.id}/`} tabindex="-1" aria-hidden="true">
+											<Image src={featured.data.heroImage} alt="" width={800} height={400} />
+										</a>
+									)}
+									<p class="kicker">
+										<span>Featured</span>
+										{featured.data.project && <> · {featured.data.project.id}</>}
+									</p>
+									<h3>
+										<a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
+									</h3>
+									<p class="dek">{featured.data.description}</p>
+									<p class="meta">
+										<FormattedDate date={featured.data.pubDate} /> · {readingTime(featured.body)} min read
+										{featured.data.draft && ' · Draft'}
+									</p>
+								</article>
+							)
+						}
+
+						{
+							rest.length > 0 && (
+								<div class="post-grid">
+									{rest.map((p) => (
+										<PostItem post={p} />
+									))}
+								</div>
+							)
+						}
+					</section>
+				)
+			}
+
+			<aside aria-labelledby="projects-title">
+				<div class="section-head">
+					<h2 id="projects-title" class="eyebrow">Projects</h2>
+					<a href="/projects/">All projects →</a>
+				</div>
+				<div class:list={['cards', { wide: posts.length === 0 }]}>
+					{projects.map((p) => <ProjectCard project={p} postCount={postsForProject(posts, p.id).length} picture={posts.length === 0} />)}
+				</div>
+
+				{
+					series.length > 0 && (
+						<nav class="series" aria-labelledby="series-title">
+							<h2 id="series-title" class="eyebrow">Series</h2>
+							{series.map((s) => (
+								<a href={`/blog/${s.first.id}/`}>
+									{s.name} <span class="meta">· {s.count} parts</span>
+								</a>
+							))}
+						</nav>
+					)
+				}
+			</aside>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.intro {
+		max-width: 900px;
+		padding: 40px 0 36px;
+	}
+	.intro h1 {
+		margin: 0;
+		font-size: clamp(32px, 4vw, 44px);
+		line-height: 1.07;
+		letter-spacing: -0.02em;
+	}
+	.intro h1 span {
+		display: block;
+	}
+	.intro p {
+		margin: 16px 0 0;
+		font-size: 17px;
+		color: var(--muted);
+	}
+	.columns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 48px;
+	}
+	.writing {
+		flex: 999 1 480px;
+		min-width: 0;
+	}
+	aside {
+		flex: 1 1 300px;
+		min-width: 0;
+	}
+	.featured {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.featured img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+		border-radius: 6px;
+		margin-bottom: 4px;
+	}
+	.kicker {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.kicker span {
+		color: var(--accent);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.featured h3 {
+		margin: 0;
+		font-size: clamp(24px, 3vw, 30px);
+		line-height: 1.15;
+	}
+	.featured h3 a {
+		text-decoration: none;
+	}
+	.featured h3 a:hover {
+		text-decoration: underline;
+	}
+	.dek {
+		margin: 0;
+		font-size: 17px;
+		color: var(--muted);
+	}
+	.featured .meta {
+		margin: 0;
+	}
+	.post-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 28px 32px;
+		margin-top: 32px;
+		padding-top: 28px;
+		border-top: 1px solid var(--line);
+	}
+	.cards {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.cards.wide {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+		gap: 24px;
+	}
+	.series {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin-top: 24px;
+		padding: 20px;
+		border-radius: var(--radius);
+		background: var(--surface);
+	}
+	.series a {
+		text-decoration: none;
+	}
+</style>

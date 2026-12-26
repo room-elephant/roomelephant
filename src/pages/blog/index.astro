@@ -1,0 +1,74 @@
+---
+import PostItem from '../../components/PostItem.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+const tags = collectTags(posts);
+const byYear = Map.groupBy(posts, (p) => p.data.pubDate.getFullYear());
+---
+
+<BaseLayout title="Writing" description="Every post on Room Elephant, newest first.">
+	<div class="container">
+		<header class="page-head">
+			<h1>Writing</h1>
+			{
+				tags.length > 0 && (
+					<ul class="tag-list" aria-label="Browse by tag">
+						{tags.map((t) => (
+							<li>
+								<a href={`/tags/${t.slug}/`}>#{t.tag} <span class="sr-only">({t.count} posts)</span></a>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</header>
+
+		{posts.length === 0 && <p class="meta">No posts yet.</p>}
+
+		{
+			[...byYear.entries()].map(([year, list]) => (
+				<section class="year">
+					<h2 class="eyebrow">{year}</h2>
+					<div class="list">
+						{list.map((post) => (
+							<PostItem post={post} />
+						))}
+					</div>
+				</section>
+			))
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.page-head {
+		padding: 36px 0 32px;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(34px, 4.5vw, 46px);
+	}
+	.year {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 48px;
+		padding: 28px 0;
+		border-top: 1px solid var(--line-strong);
+	}
+	.year h2 {
+		flex: 0 0 120px;
+		margin: 6px 0 0;
+	}
+	.list {
+		flex: 1 1 480px;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		max-width: var(--prose);
+	}
+</style>
