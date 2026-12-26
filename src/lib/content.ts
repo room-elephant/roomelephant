@@ -24,7 +24,7 @@ export function postsForProject(posts: Post[], projectId: string): Post[] {
 export function readingTime(body: string | undefined): number {
 	const words = (body ?? '')
 		.replace(/```[\s\S]*?```/g, ' ')
-		.replace(/<[^>]+>/g, ' ')
+		.replace(/<[^<>]+>/g, ' ')
 		.split(/\s+/)
 		.filter(Boolean).length;
 	return Math.max(1, Math.round(words / 220));
