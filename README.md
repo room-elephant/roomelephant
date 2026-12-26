@@ -70,6 +70,10 @@ GitHub figures come from the public API without a token (60 requests an hour). I
 
 Pages with `noindex` on their layout stay out of search results and the sitemap: search, 404, the tag pages, and the blog index until there is a post. `public/robots.txt` must not block them, or search engines never see the tag.
 
+## Logo
+
+`scripts/logo.mjs` draws the logo. Change its colours or shapes there, then run `npm run logo` to update the favicon and the iPhone icon in `public/`. To export it as a PNG of any size: `npm run logo -- 1024 ~/Desktop/logo.png`.
+
 ## Settings
 
 `src/consts.ts` holds the site title, intro line, author and links. To turn on comments, enable Discussions on a repository, get the values from [giscus.app](https://giscus.app) and fill in `GISCUS`.
