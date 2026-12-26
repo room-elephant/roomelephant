@@ -7,9 +7,14 @@ interface Props {
 	postCount?: number;
 	/** Show the project's picture, or its logo, above the text. */
 	picture?: boolean;
+	/** Load the picture eagerly, for cards at the top of the page. */
+	priority?: boolean;
 }
-const { project, postCount = 0, picture = false } = Astro.props;
+const { project, postCount = 0, picture = false, priority = false } = Astro.props;
 const { data } = project;
+// Displayed widths in the card grids of the homepage and the projects page: three, two or one per row.
+const pictureSizes = '(min-width: 1200px) 361px, (min-width: 1072px) calc(33.3vw - 40px), (min-width: 728px) calc(50vw - 46px), (min-width: 641px) calc(100vw - 66px), calc(100vw - 42px)';
+const logoSizes = '(min-width: 1072px) 130px, (min-width: 728px) 18vw, 36vw';
 const image = data.socialImage ?? data.screenshot ?? data.cover;
 const meta = [data.draft && 'Draft', data.stack.slice(0, 3).join(', '), postCount > 0 && `${postCount} post${postCount === 1 ? '' : 's'}`]
 	.filter(Boolean)
@@ -17,11 +22,11 @@ const meta = [data.draft && 'Draft', data.stack.slice(0, 3).join(', '), postCoun
 ---
 
 <a class="card" href={`/projects/${project.id}/`}>
-	{picture && image && <Image class="picture" src={image} alt="" width={960} />}
+	{picture && image && <Image class="picture" src={image} alt="" width={760} widths={[380, 560, 760, 960]} sizes={pictureSizes} priority={priority} />}
 	{
 		picture && !image && data.logo && (
 			<span class="picture logo">
-				<Image src={data.logo} alt="" width={400} />
+				<Image src={data.logo} alt="" width={280} {...(data.logo.format !== 'svg' && { widths: [140, 280, 400], sizes: logoSizes })} priority={priority} />
 			</span>
 		)
 	}

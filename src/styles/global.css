@@ -1,13 +1,6 @@
-@import '@fontsource-variable/fraunces';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
-
 /* ---------- Design tokens ---------- */
+/* --font-display, --font-body and --font-mono come from `fonts` in astro.config.mjs. */
 :root {
-	--font-display: 'Fraunces Variable', Georgia, serif;
-	--font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
-	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-
 	--bg: #ffffff;
 	--ink: #161616;
 	--text: #2a2a2a;
@@ -17,8 +10,6 @@
 	--surface: #f3f5f3;
 	--accent: #2f4a3a;
 	--accent-soft: #d9e2dc;
-	--code-bg: #f6f8fa;
-
 
 	--max: 1200px;
 	--prose: 720px;
@@ -36,7 +27,6 @@
 	--surface: #1b1f1c;
 	--accent: #9cc7ab;
 	--accent-soft: #24352b;
-	--code-bg: #0d1117;
 
 	color-scheme: dark;
 }

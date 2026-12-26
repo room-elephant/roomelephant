@@ -16,6 +16,9 @@ const featuredProjects = allProjects.filter((p) => p.data.featured);
 // Until there is a post, the projects take the whole page.
 const projects = posts.length === 0 ? allProjects.slice(0, 6) : (featuredProjects.length > 0 ? featuredProjects : allProjects).slice(0, 4);
 
+// Displayed widths of the featured post's image: beside the projects on wide screens, else the full container.
+const featuredSizes = '(min-width: 1200px) 788px, (min-width: 892px) calc(100vw - 412px), (min-width: 641px) calc(100vw - 64px), calc(100vw - 40px)';
+
 const seriesMap = new Map<string, number>();
 for (const p of posts) if (p.data.series) seriesMap.set(p.data.series.name, (seriesMap.get(p.data.series.name) ?? 0) + 1);
 const series = [...seriesMap.entries()].map(([name, count]) => ({
@@ -46,7 +49,7 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 								<article class="featured">
 									{featured.data.heroImage && (
 										<a href={`/blog/${featured.id}/`} tabindex="-1" aria-hidden="true">
-											<Image src={featured.data.heroImage} alt="" width={800} height={400} />
+											<Image src={featured.data.heroImage} alt="" width={800} height={400} widths={[400, 680, 800, 1160, 1600]} sizes={featuredSizes} priority />
 										</a>
 									)}
 									<p class="kicker">
@@ -84,7 +87,7 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 					<a href="/projects/">All projects →</a>
 				</div>
 				<div class:list={['cards', { wide: posts.length === 0 }]}>
-					{projects.map((p) => <ProjectCard project={p} postCount={postsForProject(posts, p.id).length} picture={posts.length === 0} />)}
+					{projects.map((p, i) => <ProjectCard project={p} postCount={postsForProject(posts, p.id).length} picture={posts.length === 0} priority={i < 2} />)}
 				</div>
 
 				{

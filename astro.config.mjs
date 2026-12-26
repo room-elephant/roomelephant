@@ -1,14 +1,48 @@
 // @ts-check
 
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
+import { responsiveImages } from './src/lib/images';
+
+/**
+ * A variable font from an installed @fontsource-variable package, Latin characters only.
+ * @param {string} name
+ * @param {string} slug
+ * @param {`--${string}`} cssVariable
+ * @param {string} weight
+ * @param {string[]} fallbacks
+ */
+const latinFont = (name, slug, cssVariable, weight, fallbacks) => ({
+	provider: fontProviders.local(),
+	name,
+	cssVariable,
+	fallbacks,
+	options: {
+		variants: [
+			{
+				src: [`./node_modules/@fontsource-variable/${slug}/files/${slug}-latin-wght-normal.woff2`],
+				weight,
+				style: /** @type {const} */ ('normal'),
+			},
+		],
+	},
+});
 
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://roomelephant.com',
+	// The whole stylesheet is about 2 KB compressed, so a separate request costs more than it saves.
+	build: { inlineStylesheets: 'always' },
 	integrations: [mdx(), sitemap()],
+	fonts: [
+		latinFont('Fraunces', 'fraunces', '--font-display', '100 900', ['Georgia', 'serif']),
+		latinFont('Inter', 'inter', '--font-body', '100 900', ['system-ui', '-apple-system', 'sans-serif']),
+		latinFont('JetBrains Mono', 'jetbrains-mono', '--font-mono', '100 800', ['ui-monospace', 'monospace']),
+	],
 	markdown: {
+		processor: satteri({ hastPlugins: [responsiveImages] }),
 		shikiConfig: {
 			// Light and dark code themes; global.css switches between them.
 			themes: { light: 'github-light', dark: 'github-dark' },

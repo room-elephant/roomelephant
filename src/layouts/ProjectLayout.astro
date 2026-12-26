@@ -40,6 +40,9 @@ const facts: Fact[] = [
 // Pitch buttons: the product's own links first (store, Docker…), then GitHub.
 const actions = [...data.links, ...(repoUrl ? [{ label: 'GitHub', url: repoUrl }] : [])];
 const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
+// Displayed widths: the cover fills the container, the screenshot shares it with the pitch on wide screens.
+const coverSizes = '(min-width: 1200px) 1136px, (min-width: 641px) calc(100vw - 64px), calc(100vw - 40px)';
+const shotSizes = '(min-width: 1200px) 578px, (min-width: 912px) calc(53.5vw - 64px), (min-width: 641px) calc(100vw - 64px), calc(100vw - 40px)';
 const hasVisual = !!(data.screenshot || data.quickstart);
 ---
 
@@ -48,7 +51,7 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 		<header class:list={['hero', { split: hasVisual }]}>
 			<div class="pitch">
 				<div class="title-row">
-					{data.logo && <Image class="logo" src={data.logo} alt="" width={144} />}
+					{data.logo && <Image class="logo" src={data.logo} alt="" width={40} {...(data.logo.format !== 'svg' && { densities: [1, 2, 3] })} loading="eager" />}
 					<h1>{data.title}</h1>
 				</div>
 				{data.tagline && <p class="tagline">{data.tagline}</p>}
@@ -67,7 +70,7 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 			</div>
 			{
 				data.screenshot ? (
-					<Image class="shot" src={data.screenshot} alt={`${data.title} screenshot`} width={1200} />
+					<Image class="shot" src={data.screenshot} alt={`${data.title} screenshot`} width={1160} widths={[400, 680, 860, 1160, 1740]} sizes={shotSizes} priority />
 				) : (
 					data.quickstart && (
 						<div class="quick">
@@ -95,7 +98,7 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 			)
 		}
 
-		{data.cover && <Image class="cover" src={data.cover} alt="" width={1200} />}
+		{data.cover && <Image class="cover" src={data.cover} alt="" width={1136} widths={[400, 680, 1136, 1700, 2272]} sizes={coverSizes} loading="eager" fetchpriority="low" />}
 
 		<div class="page">
 			<div class="body">
@@ -184,6 +187,9 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 		color: #e8ece9;
 		font: 14px/1.6 var(--font-mono);
 		overflow-x: auto;
+	}
+	.quick code {
+		font-family: inherit;
 	}
 	.features {
 		padding: 32px 0 48px;

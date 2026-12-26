@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page doesn’t exist.">
+	<div class="container">
+		<h1>Page not found</h1>
+		<div class="prose">
+			<p>There’s no elephant in this room. The page may have moved, or the address may have a typo.</p>
+			<p><a href="/">Go to the homepage</a>, <a href="/projects/">browse the projects</a> or <a href="/search/">search</a>.</p>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	h1 {
+		margin: 36px 0 24px;
+		font-size: clamp(34px, 4.5vw, 46px);
+	}
+</style>
