@@ -10,6 +10,7 @@ links:
     url: https://github.com/Room-Elephant/porthole/pkgs/container/porthole
 logo: ../../assets/projects/porthole.svg
 cover: ../../assets/projects/porthole-preview.png
+socialImage: ../../assets/projects/porthole-social.png
 quickstart:
   label: Run it with Docker
   code: |-
@@ -35,7 +36,7 @@ features:
   - title: Make it yours
     text: Change names, icons and links, and add pages that aren't containers, like your router or NAS.
 featured: true
-order: 3
+order: 2
 tags: [java, react, docker, dashboard, traefik, self-hosting]
 ---
 

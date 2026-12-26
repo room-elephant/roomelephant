@@ -8,6 +8,7 @@ repo: room-elephant/pluck
 links:
   - label: Docker image
     url: https://hub.docker.com/r/roomelephant/pluck
+socialImage: ../../assets/projects/pluck-social.png
 quickstart:
   label: Write your rules, one per line
   code: |-
@@ -27,7 +28,7 @@ features:
     text: Placed files and folders keep the user and group of the original download.
   - title: Remembers its work
     text: Keeps a record of what it has placed, so something you delete from its folder doesn't come back.
-order: 10
+order: 6
 tags: [go, docker, transmission, bittorrent, self-hosting]
 ---
 

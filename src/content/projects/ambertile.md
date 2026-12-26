@@ -24,7 +24,8 @@ features:
     text: Closed the tab or crashed? Resume it in the right folder, and pin the ones you want for later.
   - title: In the menu bar or browser
     text: Use the macOS app, or skip it and keep the same sessions open on a page in your browser.
-order: 4
+featured: true
+order: 1
 tags: [swift, python, macos, claude-code, ai]
 ---
 

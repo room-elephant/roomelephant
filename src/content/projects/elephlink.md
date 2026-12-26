@@ -31,7 +31,7 @@ features:
   - title: Keeps your secrets
     text: Scoped API tokens, secrets read from files, and never running as root.
 featured: true
-order: 1
+order: 3
 tags: [java, dns, cloudflare, dns-updater, self-hosting]
 ---
 

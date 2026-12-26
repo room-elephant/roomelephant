@@ -12,7 +12,9 @@ const featured = posts.find((p) => p.data.featured) ?? posts[0];
 const rest = posts.filter((p) => p !== featured).slice(0, 4);
 
 const allProjects = await getProjects();
-const projects = (allProjects.some((p) => p.data.featured) ? allProjects.filter((p) => p.data.featured) : allProjects).slice(0, 4);
+const featuredProjects = allProjects.filter((p) => p.data.featured);
+// Until there is a post, the projects take the whole page.
+const projects = posts.length === 0 ? allProjects.slice(0, 6) : (featuredProjects.length > 0 ? featuredProjects : allProjects).slice(0, 4);
 
 const seriesMap = new Map<string, number>();
 for (const p of posts) if (p.data.series) seriesMap.set(p.data.series.name, (seriesMap.get(p.data.series.name) ?? 0) + 1);
@@ -31,56 +33,58 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 		</section>
 
 		<div class="columns">
-			<section class="writing" aria-labelledby="latest">
-				<div class="section-head">
-					<h2 id="latest" class="eyebrow">Latest writing</h2>
-					{posts.length > 0 && <a href="/blog/">All posts →</a>}
-				</div>
-
-				{
-					featured ? (
-						<article class="featured">
-							{featured.data.heroImage && (
-								<a href={`/blog/${featured.id}/`} tabindex="-1" aria-hidden="true">
-									<Image src={featured.data.heroImage} alt="" width={800} height={400} />
-								</a>
-							)}
-							<p class="kicker">
-								<span>Featured</span>
-								{featured.data.project && <> · {featured.data.project.id}</>}
-							</p>
-							<h3>
-								<a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
-							</h3>
-							<p class="dek">{featured.data.description}</p>
-							<p class="meta">
-								<FormattedDate date={featured.data.pubDate} /> · {readingTime(featured.body)} min read
-								{featured.data.draft && ' · Draft'}
-							</p>
-						</article>
-					) : (
-						<p class="empty">The first post is on its way. Meanwhile, have a look at the projects.</p>
-					)
-				}
-
-				{
-					rest.length > 0 && (
-						<div class="post-grid">
-							{rest.map((p) => (
-								<PostItem post={p} />
-							))}
+			{
+				posts.length > 0 && (
+					<section class="writing" aria-labelledby="latest">
+						<div class="section-head">
+							<h2 id="latest" class="eyebrow">Latest writing</h2>
+							<a href="/blog/">All posts →</a>
 						</div>
-					)
-				}
-			</section>
+
+						{
+							featured && (
+								<article class="featured">
+									{featured.data.heroImage && (
+										<a href={`/blog/${featured.id}/`} tabindex="-1" aria-hidden="true">
+											<Image src={featured.data.heroImage} alt="" width={800} height={400} />
+										</a>
+									)}
+									<p class="kicker">
+										<span>Featured</span>
+										{featured.data.project && <> · {featured.data.project.id}</>}
+									</p>
+									<h3>
+										<a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
+									</h3>
+									<p class="dek">{featured.data.description}</p>
+									<p class="meta">
+										<FormattedDate date={featured.data.pubDate} /> · {readingTime(featured.body)} min read
+										{featured.data.draft && ' · Draft'}
+									</p>
+								</article>
+							)
+						}
+
+						{
+							rest.length > 0 && (
+								<div class="post-grid">
+									{rest.map((p) => (
+										<PostItem post={p} />
+									))}
+								</div>
+							)
+						}
+					</section>
+				)
+			}
 
 			<aside aria-labelledby="projects-title">
 				<div class="section-head">
 					<h2 id="projects-title" class="eyebrow">Projects</h2>
 					<a href="/projects/">All projects →</a>
 				</div>
-				<div class="cards">
-					{projects.map((p) => <ProjectCard project={p} postCount={postsForProject(posts, p.id).length} />)}
+				<div class:list={['cards', { wide: posts.length === 0 }]}>
+					{projects.map((p) => <ProjectCard project={p} postCount={postsForProject(posts, p.id).length} picture={posts.length === 0} />)}
 				</div>
 
 				{
@@ -173,12 +177,6 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 	.featured .meta {
 		margin: 0;
 	}
-	.empty {
-		padding: 32px;
-		border-radius: var(--radius);
-		background: var(--surface);
-		color: var(--muted);
-	}
 	.post-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -191,6 +189,11 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
+	}
+	.cards.wide {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+		gap: 24px;
 	}
 	.series {
 		display: flex;

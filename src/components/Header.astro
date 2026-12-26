@@ -1,9 +1,11 @@
 ---
 import { SITE_TITLE } from '../consts';
+import { getPosts } from '../lib/content';
 
 const path = Astro.url.pathname;
+const hasPosts = (await getPosts()).length > 0;
 const links = [
-	{ href: '/blog/', label: 'Writing' },
+	...(hasPosts ? [{ href: '/blog/', label: 'Writing' }] : []),
 	{ href: '/projects/', label: 'Projects' },
 	{ href: '/about/', label: 'About' },
 ];

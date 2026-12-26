@@ -22,7 +22,7 @@ features:
   - title: View, copy, modify
     text: Check a value, copy it to your clipboard or change it, without opening the dev console.
 featured: true
-order: 2
+order: 5
 tags: [javascript, chrome-extension, localstorage, sessionstorage, cookiestorage]
 ---
 
