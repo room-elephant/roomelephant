@@ -2,7 +2,6 @@
 title: Pluck
 tagline: Label a torrent, find it in the right folder.
 description: A small self-hosted service that watches Transmission for completed downloads and places them in the right folder, based on their label.
-status: done
 started: 2026-03-08
 stack: [Go, Docker, Transmission RPC]
 repo: room-elephant/pluck

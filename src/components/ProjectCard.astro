@@ -1,5 +1,4 @@
 ---
-import StatusBadge from './StatusBadge.astro';
 import type { Project } from '../lib/content';
 
 interface Props {
@@ -14,10 +13,7 @@ const meta = [data.stack.slice(0, 3).join(', '), postCount > 0 && `${postCount} 
 ---
 
 <a class="card" href={`/projects/${project.id}/`}>
-	<div class="top">
-		<span class="name">{data.title}</span>
-		<StatusBadge status={data.status} />
-	</div>
+	<span class="name">{data.title}</span>
 	<span class="desc">{data.description}</span>
 	{meta && <span class="meta">{meta}</span>}
 </a>
@@ -37,12 +33,6 @@ const meta = [data.stack.slice(0, 3).join(', '), postCount > 0 && `${postCount} 
 	.card:hover {
 		border-color: var(--accent);
 		color: var(--ink);
-	}
-	.top {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 12px;
 	}
 	.name {
 		font-family: var(--font-display);

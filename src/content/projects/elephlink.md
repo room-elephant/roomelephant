@@ -2,7 +2,6 @@
 title: ElephLink
 tagline: Your home network, on your own domain.
 description: A small Dynamic DNS client for Cloudflare that keeps your domain pointing at your home network, even when your ISP changes your IP.
-status: maintenance
 started: 2025-06-24
 stack: [Java 25, GraalVM Native Image, Docker, Cloudflare API]
 repo: Room-Elephant/ElephLink

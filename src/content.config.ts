@@ -33,7 +33,6 @@ const projects = defineCollection({
 			/** One-line pitch shown large at the top of the project page. */
 			tagline: z.string().optional(),
 			description: z.string(),
-			status: z.enum(['active', 'ongoing', 'maintenance', 'paused', 'done', 'archived']),
 			started: z.coerce.date(),
 			stack: z.array(z.string()).default([]),
 			role: z.string().optional(),

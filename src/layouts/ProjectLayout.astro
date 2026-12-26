@@ -4,10 +4,9 @@ import type { MarkdownHeading } from 'astro';
 import Comments from '../components/Comments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import PostItem from '../components/PostItem.astro';
-import StatusBadge from '../components/StatusBadge.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
-import { getPosts, postsForProject, STATUS_LABEL, type Project } from '../lib/content';
+import { getPosts, postsForProject, type Project } from '../lib/content';
 import { getRepoInfo } from '../lib/github';
 import BaseLayout from './BaseLayout.astro';
 
@@ -30,7 +29,6 @@ const relative = (d: Date) => {
 };
 
 const facts: { k: string; v: string; href?: string }[] = [
-	{ k: 'Status', v: STATUS_LABEL[data.status] },
 	...(data.role ? [{ k: 'Role', v: data.role }] : []),
 	...(data.stack.length ? [{ k: 'Stack', v: data.stack.join(', ') }] : []),
 	...(repo?.latestRelease ? [{ k: 'Latest release', v: repo.latestRelease.tag, href: repo.latestRelease.url }] : []),
@@ -52,7 +50,6 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 				<div class="title-row">
 					{data.logo && <Image class="logo" src={data.logo} alt="" width={72} height={72} />}
 					<h1>{data.title}</h1>
-					<StatusBadge status={data.status} />
 				</div>
 				{data.tagline && <p class="tagline">{data.tagline}</p>}
 				<p class="dek">{data.description}</p>

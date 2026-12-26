@@ -19,14 +19,6 @@
 	--accent-soft: #d9e2dc;
 	--code-bg: #f6f8fa;
 
-	--badge-active-bg: #dcefe2;
-	--badge-active-fg: #1d5a33;
-	--badge-ongoing-bg: #e3e8f7;
-	--badge-ongoing-fg: #23397a;
-	--badge-paused-bg: #f7ecd9;
-	--badge-paused-fg: #6b4300;
-	--badge-done-bg: #ececec;
-	--badge-done-fg: #3a3a3a;
 
 	--max: 1200px;
 	--prose: 720px;
@@ -46,14 +38,6 @@
 	--accent-soft: #24352b;
 	--code-bg: #0d1117;
 
-	--badge-active-bg: #1f3a29;
-	--badge-active-fg: #a8dfb9;
-	--badge-ongoing-bg: #1f2945;
-	--badge-ongoing-fg: #b6c6f5;
-	--badge-paused-bg: #3a2e19;
-	--badge-paused-fg: #f0cf96;
-	--badge-done-bg: #2a2a2a;
-	--badge-done-fg: #cfcfcf;
 	color-scheme: dark;
 }
 
@@ -323,20 +307,6 @@ h4 {
 		opacity: 1;
 	}
 }
-
-/* ---------- Status badge ---------- */
-.badge {
-	display: inline-block;
-	padding: 3px 10px;
-	border-radius: 999px;
-	font: 600 12px/1.6 var(--font-body);
-	white-space: nowrap;
-}
-.badge-active { background: var(--badge-active-bg); color: var(--badge-active-fg); }
-.badge-ongoing { background: var(--badge-ongoing-bg); color: var(--badge-ongoing-fg); }
-.badge-paused { background: var(--badge-paused-bg); color: var(--badge-paused-fg); }
-.badge-done,
-.badge-archived { background: var(--badge-done-bg); color: var(--badge-done-fg); }
 
 /* Skip link becomes visible when focused with the keyboard. */
 .skip:focus {

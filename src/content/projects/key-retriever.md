@@ -2,7 +2,6 @@
 title: Key Retriever
 tagline: Your storage keys, one click away.
 description: A browser extension to watch the session, local and cookie storage keys you care about, without digging through the dev console.
-status: done
 started: 2023-06-29
 stack: [JavaScript, Chrome extension, Firefox add-on]
 repo: Room-Elephant/extension-chrome-key-retriever

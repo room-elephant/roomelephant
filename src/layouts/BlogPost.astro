@@ -4,7 +4,6 @@ import { getEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import Comments from '../components/Comments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import StatusBadge from '../components/StatusBadge.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
 import { getPosts, readingTime, type Post } from '../lib/content';
@@ -57,9 +56,7 @@ const series = data.series
 					project && (
 						<a class="project-box" href={`/projects/${project.id}/`}>
 							<span class="eyebrow">Part of the project</span>
-							<span class="pname">
-								{project.data.title} <StatusBadge status={project.data.status} />
-							</span>
+							<span class="pname">{project.data.title}</span>
 							<span class="meta">{project.data.description}</span>
 						</a>
 					)

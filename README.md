@@ -38,7 +38,6 @@ Add a file to `src/content/projects/`. A project page is the product page: a pit
 title: Elephlink
 tagline: Your home network, on your own domain.   # big line at the top
 description: One-line summary.
-status: active              # active | ongoing | paused | done | archived
 started: 2025-06-24
 stack: [Java 21, Docker]
 role: Solo
