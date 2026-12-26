@@ -15,7 +15,9 @@ interface Props {
 }
 const { post, headings } = Astro.props;
 const { data } = post;
-const project = data.project ? await getEntry(data.project) : undefined;
+const projectEntry = data.project ? await getEntry(data.project) : undefined;
+// A draft project has no page in the built site, so don't link to it there.
+const project = import.meta.env.DEV || !projectEntry?.data.draft ? projectEntry : undefined;
 
 const series = data.series
 	? (await getPosts())
@@ -27,10 +29,6 @@ const series = data.series
 <BaseLayout title={data.title} description={data.description} image={data.heroImage} type="article">
 	<article class="container page">
 		<header class="post-head">
-			<p class="crumb meta">
-				<a href="/blog/">Writing</a>
-				{project && <> / <a href={`/projects/${project.id}/`}>{project.data.title}</a></>}
-			</p>
 			<h1>{data.title}</h1>
 			<p class="dek">{data.description}</p>
 			<p class="meta">
@@ -100,12 +98,6 @@ const series = data.series
 	.body {
 		grid-area: body;
 		min-width: 0;
-	}
-	.crumb {
-		margin: 0 0 12px;
-	}
-	.crumb a {
-		color: var(--muted);
 	}
 	h1 {
 		margin: 0;

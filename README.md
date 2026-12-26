@@ -38,9 +38,9 @@ Add a file to `src/content/projects/`. A project page is the product page: a pit
 title: Elephlink
 tagline: Your home network, on your own domain.   # big line at the top
 description: One-line summary.
+draft: true                 # optional: only visible in `npm run dev`
 started: 2025-06-24
 stack: [Java 21, Docker]
-role: Solo
 repo: Room-Elephant/ElephLink   # stars, last commit, licence and release are fetched at build time
 links:                      # pitch buttons; the first one is the main call to action
   - { label: Docker image, url: https://hub.docker.com/r/roomelephant/elephlink }

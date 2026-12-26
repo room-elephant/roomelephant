@@ -33,9 +33,10 @@ const projects = defineCollection({
 			/** One-line pitch shown large at the top of the project page. */
 			tagline: z.string().optional(),
 			description: z.string(),
+			/** Drafts show up in `astro dev` but are left out of the built site. */
+			draft: z.boolean().default(false),
 			started: z.coerce.date(),
 			stack: z.array(z.string()).default([]),
-			role: z.string().optional(),
 			/** GitHub repository as "owner/name". Stars and last commit are fetched at build time. */
 			repo: z.string().optional(),
 			links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),

@@ -13,7 +13,7 @@ const strip = (md = '') =>
 
 export const GET: APIRoute = async () => {
 	const posts = (await getPosts()).filter((p) => !p.data.draft);
-	const projects = await getProjects();
+	const projects = (await getProjects()).filter((p) => !p.data.draft);
 	const index = [
 		...projects.map((p) => ({
 			type: 'Project',

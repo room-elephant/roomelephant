@@ -9,9 +9,9 @@ export async function getPosts(): Promise<Post[]> {
 	return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
-/** Projects ordered by `order`, then newest first. */
+/** Projects ordered by `order`, then newest first. Drafts are included only in `astro dev`. */
 export async function getProjects(): Promise<Project[]> {
-	const projects = await getCollection('projects');
+	const projects = await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.draft);
 	return projects.sort(
 		(a, b) => a.data.order - b.data.order || b.data.started.valueOf() - a.data.started.valueOf(),
 	);

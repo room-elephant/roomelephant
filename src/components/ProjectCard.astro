@@ -7,7 +7,7 @@ interface Props {
 }
 const { project, postCount = 0 } = Astro.props;
 const { data } = project;
-const meta = [data.stack.slice(0, 3).join(', '), postCount > 0 && `${postCount} post${postCount === 1 ? '' : 's'}`]
+const meta = [data.draft && 'Draft', data.stack.slice(0, 3).join(', '), postCount > 0 && `${postCount} post${postCount === 1 ? '' : 's'}`]
 	.filter(Boolean)
 	.join(' · ');
 ---

@@ -8,6 +8,10 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Content
+
+- Keep the `features` list in `src/content/projects/elephlink.md` at exactly 5 items. When adding one, merge or drop another.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
