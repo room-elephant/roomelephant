@@ -1,14 +1,18 @@
 ---
 title: Pluck
+seoTitle: "Pluck: hardlink Transmission downloads by label"
 tagline: Label a torrent, find it in the right folder.
 description: A small self-hosted service that watches Transmission for completed downloads and places them in the right folder, based on their label.
 started: 2026-03-08
 stack: [Go, Docker, Transmission RPC]
+category: UtilitiesApplication
+runsOn: Docker
 repo: room-elephant/pluck
 links:
   - label: Docker image
     url: https://hub.docker.com/r/roomelephant/pluck
 socialImage: ../../assets/projects/pluck-social.png
+socialImageAlt: "The word Pluck in green block letters"
 quickstart:
   label: Write your rules, one per line
   code: |-

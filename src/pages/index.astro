@@ -1,9 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
+import JsonLd from '../components/JsonLd.astro';
 import PostItem from '../components/PostItem.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { SITE_DESCRIPTION, SITE_HEADLINE, SITE_INTRO, SITE_TITLE } from '../consts';
+import { SITE_DESCRIPTION, SITE_HEADLINE, SITE_INTRO, SITE_SEO_TITLE, SITE_TITLE } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts, getProjects, postsForProject, readingTime } from '../lib/content';
 
@@ -28,7 +29,8 @@ const series = [...seriesMap.entries()].map(([name, count]) => ({
 }));
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<BaseLayout title={SITE_TITLE} seoTitle={SITE_SEO_TITLE} description={SITE_DESCRIPTION}>
+	<JsonLd slot="head" data={{ '@type': 'WebSite', name: SITE_TITLE, url: new URL('/', Astro.site).href }} />
 	<div class="container">
 		<section class="intro">
 			<h1>{SITE_HEADLINE.map((line) => <span>{line} </span>)}</h1>

@@ -1,11 +1,15 @@
 ---
 title: statusline.sh
+seoTitle: "Claude Code status line with cost, context and usage limits"
 tagline: See what Claude Code is doing, and what it costs.
 description: A status line for Claude Code, in a single bash script, that shows your branch, model, context, spending and usage limits while you work.
 started: 2026-06-11
 stack: [Bash, jq, Claude Code CLI]
+category: DeveloperApplication
+runsOn: macOS, Linux, Windows (WSL)
 repo: room-elephant/statusline.sh
 cover: ../../assets/projects/statusline-cover.png
+coverAlt: "The parts of the statusline.sh status line for Claude Code: project and branch, model and context, usage limits, cost and pace, and MCP servers"
 quickstart:
   label: Install it
   code: |-

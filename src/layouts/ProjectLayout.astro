@@ -2,10 +2,12 @@
 import { Image } from 'astro:assets';
 import type { MarkdownHeading } from 'astro';
 import Comments from '../components/Comments.astro';
+import JsonLd from '../components/JsonLd.astro';
 import FactSheet, { type Fact } from '../components/FactSheet.astro';
 import PostItem from '../components/PostItem.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
+import { SITE_TITLE } from '../consts';
 import { getPosts, postsForProject, type Project } from '../lib/content';
 import { getRepoInfo } from '../lib/github';
 import BaseLayout from './BaseLayout.astro';
@@ -44,9 +46,43 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 const coverSizes = '(min-width: 1200px) 1136px, (min-width: 641px) calc(100vw - 64px), calc(100vw - 40px)';
 const shotSizes = '(min-width: 1200px) 578px, (min-width: 912px) calc(53.5vw - 64px), (min-width: 641px) calc(100vw - 64px), calc(100vw - 40px)';
 const hasVisual = !!(data.screenshot || data.quickstart);
+
+const screenshotAlt = `${data.title} screenshot`;
+// Picture for shared links. Without one, the site's own is used.
+const social = data.socialImage
+	? { image: data.socialImage, imageAlt: data.socialImageAlt }
+	: data.screenshot
+		? { image: data.screenshot, imageAlt: screenshotAlt }
+		: { image: data.cover, imageAlt: data.coverAlt };
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const pageUrl = absolute(`/projects/${project.id}/`);
+const app = {
+	'@type': 'SoftwareApplication',
+	name: data.title,
+	description: data.description,
+	url: pageUrl,
+	image: social.image && absolute(social.image.src),
+	applicationCategory: data.category,
+	operatingSystem: data.runsOn,
+	softwareVersion: repo?.latestRelease?.tag,
+	sameAs: actions.map((a) => a.url),
+	offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+	publisher: { '@type': 'Organization', name: SITE_TITLE, url: absolute('/') },
+};
+const breadcrumbs = {
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: SITE_TITLE, item: absolute('/') },
+		{ '@type': 'ListItem', position: 2, name: 'Projects', item: absolute('/projects/') },
+		{ '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+	],
+};
 ---
 
-<BaseLayout title={data.title} description={data.tagline ?? data.description} image={data.socialImage ?? data.screenshot ?? data.cover ?? data.logo}>
+<BaseLayout title={data.title} seoTitle={data.seoTitle} description={data.description} {...social}>
+	<JsonLd slot="head" data={app} />
+	<JsonLd slot="head" data={breadcrumbs} />
 	<article class="container">
 		<header class:list={['hero', { split: hasVisual }]}>
 			<div class="pitch">
@@ -70,7 +106,7 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 			</div>
 			{
 				data.screenshot ? (
-					<Image class="shot" src={data.screenshot} alt={`${data.title} screenshot`} width={1160} widths={[400, 680, 860, 1160, 1740]} sizes={shotSizes} priority />
+					<Image class="shot" src={data.screenshot} alt={screenshotAlt} width={1160} widths={[400, 680, 860, 1160, 1740]} sizes={shotSizes} priority />
 				) : (
 					data.quickstart && (
 						<div class="quick">
@@ -98,7 +134,7 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 			)
 		}
 
-		{data.cover && <Image class="cover" src={data.cover} alt="" width={1136} widths={[400, 680, 1136, 1700, 2272]} sizes={coverSizes} loading="eager" fetchpriority="low" />}
+		{data.cover && <Image class="cover" src={data.cover} alt={data.coverAlt!} width={1136} widths={[400, 680, 1136, 1700, 2272]} sizes={coverSizes} loading="eager" fetchpriority="low" />}
 
 		<div class="page">
 			<div class="body">

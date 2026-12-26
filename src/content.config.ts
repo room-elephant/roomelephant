@@ -30,6 +30,8 @@ const projects = defineCollection({
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
+			/** Title in search results and shared links: what the tool does, in the words people search for. About 60 characters. */
+			seoTitle: z.string(),
 			/** One-line pitch shown large at the top of the project page. */
 			tagline: z.string().optional(),
 			description: z.string(),
@@ -37,13 +39,21 @@ const projects = defineCollection({
 			draft: z.boolean().default(false),
 			started: z.coerce.date(),
 			stack: z.array(z.string()).default([]),
+			/** Kind of app, for search engines. One of Google's supported SoftwareApplication categories. */
+			category: z.enum(['DeveloperApplication', 'UtilitiesApplication']),
+			/** What it runs on, for search engines, e.g. "macOS, Linux". */
+			runsOn: z.string(),
 			/** GitHub repository as "owner/name". Stars and last commit are fetched at build time. */
 			repo: z.string().optional(),
 			links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
 			logo: z.optional(image()),
 			cover: z.optional(image()),
+			/** Describes the cover for screen readers and image search. Required with `cover`. */
+			coverAlt: z.string().optional(),
 			/** Still image for shared links and the projects page, when the page's own images don't suit, e.g. an animated cover. */
 			socialImage: z.optional(image()),
+			/** Describes the social image. Required with `socialImage`. */
+			socialImageAlt: z.string().optional(),
 			/** Product screenshot shown in the pitch at the top of the page. */
 			screenshot: z.optional(image()),
 			/** A short command shown in the pitch, e.g. how to install or run it. */
@@ -55,7 +65,9 @@ const projects = defineCollection({
 			/** Lower numbers come first. */
 			order: z.number().default(100),
 			tags: z.array(z.string()).default([]),
-		}),
+		})
+			.refine((p) => !p.cover || p.coverAlt, { path: ['coverAlt'], message: 'Describe the cover image' })
+			.refine((p) => !p.socialImage || p.socialImageAlt, { path: ['socialImageAlt'], message: 'Describe the social image' }),
 });
 
 export const collections = { blog, projects };

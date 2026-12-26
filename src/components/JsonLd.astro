@@ -1,0 +1,9 @@
+---
+/** Structured data for search engines (schema.org). Place it in the layout's `head` slot. */
+interface Props {
+	data: Record<string, unknown>;
+}
+const json = JSON.stringify({ '@context': 'https://schema.org', ...Astro.props.data }).replaceAll('<', '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

@@ -3,7 +3,12 @@
 export const SITE_TITLE = 'Room Elephant';
 /** The big homepage heading, one item per line. */
 export const SITE_HEADLINE = ['Just tools.', 'And maybe the story of how they went.'];
-export const SITE_DESCRIPTION = SITE_HEADLINE.join(' ');
+
+/** The homepage's title in search results and shared links. */
+export const SITE_SEO_TITLE = 'Room Elephant: tools for self-hosting, Docker and Claude Code';
+/** The homepage's description in search results and shared links, and the RSS feed's. */
+export const SITE_DESCRIPTION =
+	'Small tools for your home server, your browser and Claude Code: a Docker dashboard, a Cloudflare dynamic DNS client, a session manager and more.';
 
 /** One line under the big homepage heading. */
 export const SITE_INTRO =
