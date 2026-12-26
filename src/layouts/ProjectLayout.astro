@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import type { MarkdownHeading } from 'astro';
 import Comments from '../components/Comments.astro';
-import FormattedDate from '../components/FormattedDate.astro';
+import FactSheet, { type Fact } from '../components/FactSheet.astro';
 import PostItem from '../components/PostItem.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
@@ -28,13 +28,14 @@ const relative = (d: Date) => {
 	return rtf.format(-Math.round(days / 365), 'year');
 };
 
-const facts: { k: string; v: string; href?: string }[] = [
+const facts: Fact[] = [
 	...(data.draft ? [{ k: 'Visibility', v: 'Draft' }] : []),
 	...(data.stack.length ? [{ k: 'Stack', v: data.stack.join(', ') }] : []),
 	...(repo?.latestRelease ? [{ k: 'Latest release', v: repo.latestRelease.tag, href: repo.latestRelease.url }] : []),
 	...(repo ? [{ k: 'Stars', v: `★ ${repo.stars}` }] : []),
 	...(repo ? [{ k: 'Last commit', v: relative(repo.pushedAt) }] : []),
 	...(repo?.license ? [{ k: 'License', v: repo.license }] : []),
+	{ k: 'Started', v: data.started },
 ];
 // Pitch buttons: the product's own links first (store, Docker…), then GitHub.
 const actions = [...data.links, ...(repoUrl ? [{ label: 'GitHub', url: repoUrl }] : [])];
@@ -125,24 +126,7 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 			</div>
 
 			<aside>
-				<section class="facts" aria-labelledby="facts-title">
-					<h2 id="facts-title" class="eyebrow">Fact sheet</h2>
-					<dl>
-						{
-							facts.map((f) => (
-								<div>
-									<dt>{f.k}</dt>
-									<dd>{f.href ? <a href={f.href}>{f.v}</a> : f.v}</dd>
-								</div>
-							))
-						}
-						<div>
-							<dt>Started</dt>
-							<dd><FormattedDate date={data.started} format="month" /></dd>
-						</div>
-					</dl>
-					{repo && <p class="note">GitHub figures as of the last site build.</p>}
-				</section>
+				<FactSheet facts={facts} note={repo ? 'GitHub figures as of the last site build.' : undefined} />
 				<div class="sticky"><TableOfContents headings={headings} extra={extraToc} /></div>
 			</aside>
 		</div>
@@ -282,32 +266,6 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 		position: sticky;
 		top: 24px;
 	}
-	.facts {
-		padding: 16px 18px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-	}
-	dl {
-		margin: 10px 0 0;
-		font-size: 14px;
-		line-height: 1.4;
-	}
-	dl div {
-		display: flex;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 8px 0;
-		border-bottom: 1px solid var(--line);
-	}
-	dt {
-		color: var(--muted);
-	}
-	dd {
-		margin: 0;
-		font-weight: 500;
-		text-align: right;
-		color: var(--ink);
-	}
 	.btn {
 		min-height: 44px;
 		display: inline-flex;
@@ -329,11 +287,6 @@ const hasVisual = !!(data.screenshot || data.quickstart);
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--bg);
-	}
-	.note {
-		margin: 12px 0 0;
-		font-size: 12px;
-		color: var(--muted);
 	}
 	.devlog {
 		margin-top: 64px;

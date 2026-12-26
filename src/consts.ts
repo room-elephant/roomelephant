@@ -2,7 +2,6 @@
 
 export const SITE_TITLE = 'Room Elephant';
 export const SITE_DESCRIPTION = 'Notes on the things I build, and how they went.';
-export const AUTHOR = 'João Borges';
 
 /** One line under the big homepage heading. */
 export const SITE_INTRO =

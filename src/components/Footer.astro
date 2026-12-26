@@ -1,5 +1,5 @@
 ---
-import { AUTHOR, SITE_TITLE, SOCIAL } from '../consts';
+import { SITE_TITLE, SOCIAL } from '../consts';
 const year = new Date().getFullYear();
 ---
 
@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
 	<div class="inner">
 		<div>
 			<a class="name" href="/">{SITE_TITLE}</a>
-			<p class="meta">© {year} {AUTHOR}</p>
+			<p class="meta">© {year} {SITE_TITLE}</p>
 		</div>
 		<nav aria-label="Footer">
 			<a href="/rss.xml">RSS</a>
