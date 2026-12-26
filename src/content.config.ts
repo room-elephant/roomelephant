@@ -41,6 +41,8 @@ const projects = defineCollection({
 			links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
 			logo: z.optional(image()),
 			cover: z.optional(image()),
+			/** Preview for shared links, when the page's own images don't suit, e.g. an animated cover. */
+			socialImage: z.optional(image()),
 			/** Product screenshot shown in the pitch at the top of the page. */
 			screenshot: z.optional(image()),
 			/** A short command shown in the pitch, e.g. how to install or run it. */

@@ -42,7 +42,7 @@ const extraToc = devlog.length ? [{ slug: 'devlog', text: 'Devlog' }] : [];
 const hasVisual = !!(data.screenshot || data.quickstart);
 ---
 
-<BaseLayout title={data.title} description={data.tagline ?? data.description} image={data.screenshot ?? data.cover ?? data.logo}>
+<BaseLayout title={data.title} description={data.tagline ?? data.description} image={data.socialImage ?? data.screenshot ?? data.cover ?? data.logo}>
 	<article class="container">
 		<header class:list={['hero', { split: hasVisual }]}>
 			<div class="pitch">
