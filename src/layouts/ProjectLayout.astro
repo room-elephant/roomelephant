@@ -47,12 +47,11 @@ const coverSizes = '(min-width: 1200px) 1136px, (min-width: 641px) calc(100vw - 
 const shotSizes = '(min-width: 1200px) 578px, (min-width: 912px) calc(53.5vw - 64px), (min-width: 641px) calc(100vw - 64px), calc(100vw - 40px)';
 const hasVisual = !!(data.screenshot || data.quickstart);
 
-const screenshotAlt = `${data.title} screenshot`;
 // Picture for shared links. Without one, the site's own is used.
 const social = data.socialImage
 	? { image: data.socialImage, imageAlt: data.socialImageAlt }
 	: data.screenshot
-		? { image: data.screenshot, imageAlt: screenshotAlt }
+		? { image: data.screenshot, imageAlt: data.screenshotAlt }
 		: { image: data.cover, imageAlt: data.coverAlt };
 
 const absolute = (path: string) => new URL(path, Astro.site).href;
@@ -106,7 +105,7 @@ const breadcrumbs = {
 			</div>
 			{
 				data.screenshot ? (
-					<Image class="shot" src={data.screenshot} alt={screenshotAlt} width={1160} widths={[400, 680, 860, 1160, 1740]} sizes={shotSizes} priority />
+					<Image class="shot" src={data.screenshot} alt={data.screenshotAlt!} width={1160} widths={[400, 680, 860, 1160, 1740]} sizes={shotSizes} priority />
 				) : (
 					data.quickstart && (
 						<div class="quick">

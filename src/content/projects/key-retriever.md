@@ -15,6 +15,7 @@ links:
     url: https://addons.mozilla.org/en-US/firefox/addon/key-retriever/
 logo: ../../assets/projects/key-retriever.png
 screenshot: ../../assets/projects/key-retriever-preview.png
+screenshotAlt: "The Key Retriever popup open in the browser toolbar, listing three saved keys: Auth Token, Geo Token and Provider Token"
 features:
   - title: Watch your keys
     text: Pick the session, local and cookie storage keys you care about, http-only cookies included.
