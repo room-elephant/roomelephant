@@ -21,13 +21,13 @@ const latinFont = (name, slug, cssVariable, weight, fallbacks) => ({
 	cssVariable,
 	fallbacks,
 	options: {
-		variants: [
+		variants: /** @satisfies {[{ src: [string], weight: string, style: 'normal' }]} */ ([
 			{
 				src: [`./node_modules/@fontsource-variable/${slug}/files/${slug}-latin-wght-normal.woff2`],
 				weight,
-				style: /** @type {const} */ ('normal'),
+				style: 'normal',
 			},
-		],
+		]),
 	},
 });
 
