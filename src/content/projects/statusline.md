@@ -27,7 +27,7 @@ features:
     text: Folder, branch, uncommitted changes and language version, so you know which terminal is which.
   - title: One file to install
     text: A bash script that only needs jq. No npm, no Python, and you can turn off the parts you don't want.
-order: 4
+order: 5
 tags: [bash, claude-code, ai, cli]
 ---
 

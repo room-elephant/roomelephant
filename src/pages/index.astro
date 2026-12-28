@@ -14,8 +14,7 @@ const rest = posts.filter((p) => p !== featured).slice(0, 4);
 
 const allProjects = await getProjects();
 const featuredProjects = allProjects.filter((p) => p.data.featured);
-// Until there is a post, the projects take the whole page.
-const projects = posts.length === 0 ? allProjects.slice(0, 6) : (featuredProjects.length > 0 ? featuredProjects : allProjects).slice(0, 4);
+const projects = (featuredProjects.length > 0 ? featuredProjects : allProjects).slice(0, 3);
 
 // Displayed widths of the featured post's image: beside the projects on wide screens, else the full container.
 const featuredSizes = '(min-width: 1200px) 788px, (min-width: 892px) calc(100vw - 412px), (min-width: 641px) calc(100vw - 64px), calc(100vw - 40px)';

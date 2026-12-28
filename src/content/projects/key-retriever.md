@@ -35,7 +35,7 @@ features:
   - title: Export and import
     text: Save your list to a file to use it in another browser or share it. The values aren't included.
 featured: true
-order: 5
+order: 3
 tags: [typescript, chrome-extension, localstorage, sessionstorage, cookiestorage]
 ---
 
