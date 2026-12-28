@@ -45,6 +45,8 @@ const projects = defineCollection({
 			runsOn: z.string(),
 			/** GitHub repository as "owner/name". Stars and last commit are fetched at build time. */
 			repo: z.string().optional(),
+			/** The project's JSON file on Haul, with its Docker pulls. The total is fetched at build time. */
+			pulls: z.string().url().optional(),
 			links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
 			logo: z.optional(image()),
 			cover: z.optional(image()),

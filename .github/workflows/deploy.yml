@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Weekly, to refresh the stars, releases and Docker pulls.
+    - cron: '23 5 * * 1'
   workflow_dispatch:
 
 permissions:

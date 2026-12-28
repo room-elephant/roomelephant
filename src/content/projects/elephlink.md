@@ -8,6 +8,7 @@ stack: [Java 25, GraalVM Native Image, Docker, Cloudflare API]
 category: UtilitiesApplication
 runsOn: Docker
 repo: Room-Elephant/ElephLink
+pulls: https://haul.roomelephant.com/elephlink.json
 links:
   - label: Docker image
     url: https://hub.docker.com/r/roomelephant/elephlink

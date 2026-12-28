@@ -11,6 +11,7 @@ import TagList from '../components/TagList.astro';
 import { SITE_TITLE } from '../consts';
 import { getPosts, postsForProject, type Project } from '../lib/content';
 import { getRepoInfo } from '../lib/github';
+import { getPulls } from '../lib/haul';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -21,6 +22,7 @@ const { project, headings } = Astro.props;
 const { data } = project;
 const devlog = postsForProject(await getPosts(), project.id);
 const repo = data.repo ? await getRepoInfo(data.repo) : null;
+const pulls = data.pulls ? await getPulls(data.pulls) : null;
 const repoUrl = repo?.url ?? (data.repo ? `https://github.com/${data.repo}` : undefined);
 
 const relative = (d: Date) => {
@@ -36,6 +38,7 @@ const facts: Fact[] = [
 	...(data.stack.length ? [{ k: 'Stack', v: data.stack.join(', ') }] : []),
 	...(repo?.latestRelease ? [{ k: 'Latest release', v: repo.latestRelease.tag, href: repo.latestRelease.url }] : []),
 	...(repo ? [{ k: 'Stars', v: `★ ${repo.stars}` }] : []),
+	...(data.pulls && pulls !== null ? [{ k: 'Docker pulls', v: pulls.toLocaleString('en'), href: new URL('.', data.pulls).href }] : []),
 	...(repo ? [{ k: 'Last commit', v: relative(repo.pushedAt) }] : []),
 	...(repo?.license ? [{ k: 'License', v: repo.license }] : []),
 	{ k: 'Started', v: data.started },
@@ -166,7 +169,7 @@ const breadcrumbs = {
 			</div>
 
 			<aside>
-				<FactSheet facts={facts} note={repo ? 'GitHub figures as of the last site build.' : undefined} />
+				<FactSheet facts={facts} note={repo || pulls !== null ? 'Figures as of the last site build.' : undefined} />
 				<div class="sticky"><TableOfContents headings={headings} extra={extraToc} /></div>
 			</aside>
 		</div>
