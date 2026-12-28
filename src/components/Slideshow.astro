@@ -16,58 +16,74 @@ const many = slides.length > 1;
 ---
 
 <div class="slideshow" data-slideshow>
-	<div class="track" {...(many && { tabindex: 0, role: 'region', 'aria-label': label })}>
-		{slides.map((s, i) => <Image src={s.image} alt={s.alt} width={1160} widths={widths} sizes={sizes} {...(i === 0 ? { priority: true } : { loading: 'lazy' })} />)}
+	<div class="frame">
+		<div class="track" {...(many && { tabindex: 0, role: 'region', 'aria-label': label })}>
+			{slides.map((s, i) => <Image src={s.image} alt={s.alt} width={1160} widths={widths} sizes={sizes} {...(i === 0 ? { priority: true } : { loading: 'lazy' })} />)}
+		</div>
+		{
+			many && (
+				<>
+					<button class="arrow previous" type="button" data-step="-1" aria-label="Previous image" hidden>
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+					</button>
+					<button class="arrow next" type="button" data-step="1" aria-label="Next image" hidden>
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+					</button>
+				</>
+			)
+		}
 	</div>
 	{
 		many && (
-			<div class="controls" hidden>
-				<button type="button" data-step="-1" aria-label="Previous image">
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-				</button>
-				<span class="meta" aria-live="polite">1 of {slides.length}</span>
-				<button type="button" data-step="1" aria-label="Next image">
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-				</button>
+			<div class="dots" hidden>
+				{slides.map((_, i) => <button type="button" data-slide={i} aria-label={`Image ${i + 1} of ${slides.length}`} aria-current={i === 0 ? 'true' : undefined} />)}
 			</div>
 		)
 	}
+	{many && <span class="sr-only" aria-live="polite" />}
 </div>
 
 <script>
 	for (const slideshow of document.querySelectorAll<HTMLElement>('[data-slideshow]')) {
 		const track = slideshow.querySelector<HTMLElement>('.track')!;
-		const controls = slideshow.querySelector<HTMLElement>('.controls');
-		if (!controls) continue;
-		const position = controls.querySelector('[aria-live]')!;
-		const count = track.children.length;
+		const dots = [...slideshow.querySelectorAll<HTMLButtonElement>('[data-slide]')];
+		if (!dots.length) continue;
+		const position = slideshow.querySelector('[aria-live]')!;
 		let current = 0;
 		let settled: ReturnType<typeof setTimeout>;
 
 		const show = (index: number) => {
 			if (index === current) return;
+			dots[current].removeAttribute('aria-current');
+			dots[index].setAttribute('aria-current', 'true');
+			position.textContent = dots[index].ariaLabel;
 			current = index;
-			position.textContent = `${current + 1} of ${count}`;
+		};
+		const goTo = (index: number) => {
+			show(index);
+			track.scrollTo({ left: index * track.clientWidth });
 		};
 
-		for (const button of controls.querySelectorAll('button')) {
-			button.addEventListener('click', () => {
-				show((current + Number(button.dataset.step) + count) % count);
-				track.scrollTo({ left: current * track.clientWidth });
-			});
+		for (const arrow of slideshow.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+			arrow.addEventListener('click', () => goTo((current + Number(arrow.dataset.step) + dots.length) % dots.length));
 		}
+		dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
 		// Wait until scrolling stops, so the slides passed on the way don't count.
 		track.addEventListener('scroll', () => {
 			clearTimeout(settled);
 			settled = setTimeout(() => show(Math.round(track.scrollLeft / track.clientWidth)), 120);
 		});
-		controls.hidden = false;
+		for (const control of slideshow.querySelectorAll<HTMLElement>('[hidden]')) control.hidden = false;
 	}
 </script>
 
 <style>
 	.slideshow {
+		position: relative;
 		min-width: 0;
+	}
+	.frame {
+		position: relative;
 	}
 	.track {
 		display: flex;
@@ -86,35 +102,65 @@ const many = slides.length > 1;
 		scroll-snap-align: start;
 		scroll-snap-stop: always;
 	}
-	.controls {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 12px;
-		margin-top: 14px;
-	}
-	.controls[hidden] {
-		display: none;
-	}
-	.controls .meta {
-		min-width: 48px;
-		text-align: center;
-	}
 	button {
-		width: 44px;
-		height: 44px;
-		display: grid;
 		place-items: center;
 		padding: 0;
-		border: 1px solid var(--line);
-		border-radius: 6px;
+		border: 0;
 		background: none;
-		color: var(--ink);
 		cursor: pointer;
 	}
-	button:hover {
+	/* The same in both themes, as it has to stand out from the pictures and not from the page. */
+	.arrow {
+		position: absolute;
+		top: 50%;
+		translate: 0 -50%;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: rgba(22, 22, 22, 0.7);
+		color: #ffffff;
+	}
+	.arrow:hover {
+		background: #161616;
+	}
+	.previous {
+		left: 8px;
+	}
+	.next {
+		right: 8px;
+	}
+	button:not([hidden]) {
+		display: grid;
+	}
+	.dots:not([hidden]) {
+		display: flex;
+		justify-content: center;
+		margin-top: 8px;
+	}
+	/* The button is larger than its dot, so it's easy to tap. */
+	.dots button {
+		width: 28px;
+		height: 28px;
+	}
+	.dots button::before {
+		content: '';
+		width: 10px;
+		height: 10px;
+		border: 1.5px solid var(--muted);
+		border-radius: 50%;
+	}
+	.dots button:hover::before {
 		border-color: var(--accent);
-		color: var(--accent);
+	}
+	.dots button[aria-current]::before {
+		border-color: var(--accent);
+		background: var(--accent);
+	}
+	/* On a touch screen the arrows would cover much of the picture, and swiping does the same. */
+	@media (hover: none) {
+		.arrow:not([hidden]) {
+			display: none;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.track {
