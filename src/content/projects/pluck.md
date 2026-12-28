@@ -14,13 +14,16 @@ links:
 socialImage: ../../assets/projects/pluck-social.png
 socialImageAlt: "The word Pluck in green block letters"
 quickstart:
-  label: Write your rules, one per line
+  label: Run it with Docker
   code: |-
-    # rules.conf
-    linux:/data/isos
-    dataset:/data/datasets
-    librivox:/data/media/audiobooks
-    open-movie:/data/media/movies
+    docker run -d \
+      --name pluck \
+      --restart unless-stopped \
+      -e PLUCK_CLIENT_URL=http://YOUR_SERVER_IP:9091 \
+      -e PLUCK_WATCH_DIR=/data/downloads/complete \
+      -v ./config:/config \
+      -v /data:/data \
+      roomelephant/pluck:latest
 features:
   - title: One rule per line
     text: Write a label and a folder in a text file, and every download with that label goes there.
