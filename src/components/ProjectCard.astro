@@ -15,7 +15,7 @@ const { data } = project;
 // Displayed widths in the card grids of the homepage and the projects page: three, two or one per row.
 const pictureSizes = '(min-width: 1200px) 361px, (min-width: 1072px) calc(33.3vw - 40px), (min-width: 728px) calc(50vw - 46px), (min-width: 641px) calc(100vw - 66px), calc(100vw - 42px)';
 const logoSizes = '(min-width: 1072px) 130px, (min-width: 728px) 18vw, 36vw';
-const image = data.socialImage ?? data.screenshot ?? data.cover;
+const image = data.socialImage ?? data.screenshots[0]?.image ?? data.cover;
 const meta = [data.draft && 'Draft', data.stack.slice(0, 3).join(', '), postCount > 0 && `${postCount} post${postCount === 1 ? '' : 's'}`]
 	.filter(Boolean)
 	.join(' · ');

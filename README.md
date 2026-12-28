@@ -32,7 +32,7 @@ toc: false                  # optional: hide "On this page"
 
 ## Adding a project
 
-Add a file to `src/content/projects/`. A project page is the product page: a pitch at the top (tagline, buttons, screenshot or quick-start command, feature cards), then the file's body (the README: what it does and how to use it) beside a fact sheet, then the devlog. The backstory (the problem, how you built it, what you learned) goes in blog posts with `project:` set, and they appear in the devlog.
+Add a file to `src/content/projects/`. A project page is the product page: a pitch at the top (tagline, buttons, screenshots or quick-start command, feature cards), then the file's body (the README: what it does and how to use it) beside a fact sheet, then the devlog. The backstory (the problem, how you built it, what you learned) goes in blog posts with `project:` set, and they appear in the devlog.
 
 ```yaml
 ---
@@ -49,13 +49,13 @@ repo: Room-Elephant/ElephLink   # stars, last commit, licence and release are fe
 links:                      # pitch buttons; the first one is the main call to action
   - { label: Docker image, url: https://hub.docker.com/r/roomelephant/elephlink }
 logo: ../../assets/projects/elephlink.png
-screenshot: ../../assets/projects/preview.png   # optional, shown beside the pitch
-screenshotAlt: What the screenshot shows.       # required with screenshot
+screenshots:                # optional, shown beside the pitch; several make a slideshow, so give them the same proportions
+  - { image: ../../assets/projects/preview.png, alt: What the screenshot shows. }
 cover: ../../assets/projects/cover.png          # optional, wide picture under the features
 coverAlt: What the cover shows.                 # required with cover
 socialImage: ../../assets/projects/social.png   # optional, 1280×640, for shared links and project cards
 socialImageAlt: What the social image shows.    # required with socialImage
-quickstart:                 # optional, shown when there is no screenshot
+quickstart:                 # optional, shown when there are no screenshots
   label: Run it with Docker
   code: docker run roomelephant/elephlink:latest
 features:                   # selling points, shown as cards

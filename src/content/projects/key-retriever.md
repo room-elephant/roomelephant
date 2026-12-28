@@ -14,19 +14,24 @@ links:
   - label: Firefox Add-ons
     url: https://addons.mozilla.org/en-US/firefox/addon/key-retriever/
 logo: ../../assets/projects/key-retriever.png
-screenshot: ../../assets/projects/key-retriever-preview.png
-screenshotAlt: "The Key Retriever popup open in the browser toolbar, listing three saved entries: Auth Token, Geo Token and Provider Token"
+screenshots:
+  - image: ../../assets/projects/key-retriever-preview.png
+    alt: "The Key Retriever popup open in the browser toolbar, listing three saved entries: Auth Token, Geo Token and Provider Token"
+  - image: ../../assets/projects/key-retriever-add-entry.png
+    alt: "The form to add an entry, with session storage selected, the key Provider, the sub-key jwt and the alias Provider Token, beside the list it is added to"
+  - image: ../../assets/projects/key-retriever-set-value.png
+    alt: "An entry's menu with Set value, Edit entry and Remove entry, beside the box where a new value for Auth Token is typed and applied"
+  - image: ../../assets/projects/key-retriever-sub-key.png
+    alt: "An entry for the sub-key jwt of the key Provider, first in the form and then with its value being changed"
 features:
   - title: Watch your keys
-    text: Pick the session, local and cookie storage keys you care about, http-only cookies included.
+    text: Pick the ones you care about from the page's session storage, local storage and cookies, http-only ones included.
   - title: Reach inside JSON
     text: Map a sub key inside a JSON value directly, without digging through the whole object.
   - title: Readable names
     text: Give cryptic keys an alias so you know what each one is at a glance.
   - title: View, copy, modify
     text: Check a value, copy it to your clipboard or change it, without opening the dev console.
-  - title: Suggestions
-    text: Choose from the keys and sub-keys the page has now, or type any other.
   - title: Export and import
     text: Save your list to a file to use it in another browser or share it. The values aren't included.
 featured: true
