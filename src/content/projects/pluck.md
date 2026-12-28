@@ -8,6 +8,7 @@ stack: [Go, Docker, Transmission RPC]
 category: UtilitiesApplication
 runsOn: Docker
 repo: room-elephant/pluck
+pulls: https://haul.roomelephant.com/pluck.json
 links:
   - label: Docker image
     url: https://hub.docker.com/r/roomelephant/pluck

@@ -46,6 +46,7 @@ stack: [Java 21, Docker]
 category: UtilitiesApplication   # or DeveloperApplication; for search engines
 runsOn: Docker              # for search engines, e.g. "macOS, Linux"
 repo: Room-Elephant/ElephLink   # stars, last commit, licence and release are fetched at build time
+pulls: https://haul.roomelephant.com/elephlink.json   # optional, Docker pulls from Haul, fetched at build time
 links:                      # pitch buttons; the first one is the main call to action
   - { label: Docker image, url: https://hub.docker.com/r/roomelephant/elephlink }
 logo: ../../assets/projects/elephlink.png
@@ -66,7 +67,7 @@ tags: [java, dns]
 ---
 ```
 
-GitHub figures come from the public API without a token (60 requests an hour). If a request fails, the build carries on without them.
+GitHub figures come from the public API without a token (60 requests an hour). Docker pulls come from [Haul](https://haul.roomelephant.com/). If a request fails, the build carries on without them. The site also deploys every Monday to refresh these figures.
 
 ## Search engines
 

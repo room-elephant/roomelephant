@@ -8,6 +8,7 @@ stack: [Java 25, Spring Boot, GraalVM Native Image, React, Docker]
 category: UtilitiesApplication
 runsOn: Docker
 repo: Room-Elephant/porthole
+pulls: https://haul.roomelephant.com/porthole.json
 links:
   - label: Docker image
     url: https://github.com/Room-Elephant/porthole/pkgs/container/porthole
