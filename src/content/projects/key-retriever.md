@@ -25,7 +25,7 @@ screenshots:
     alt: "An entry for the sub-key jwt of the key Provider, first in the form and then with its value being changed"
 features:
   - title: Watch your keys
-    text: Pick the ones you care about from the page's session storage, local storage and cookies, http-only ones included.
+    text: Pick the ones you care about from the page's session storage, local storage and cookies.
   - title: Reach inside JSON
     text: Map a sub key inside a JSON value directly, without digging through the whole object.
   - title: Readable names
@@ -67,9 +67,9 @@ Apps often keep a whole object under a single key:
 
 Choose `token` as the **Sub-key** when you add the entry, and Key Retriever shows, copies and changes only that value. The rest of the object stays as it was, and numbers and booleans keep their type: changing `5` to `6` saves `6`, not `"6"`.
 
-## 🍪 See and edit http-only cookies
+## 🍪 View and edit cookies
 
-Scripts on a page can't read http-only cookies, so `document.cookie` leaves them out. Key Retriever reads cookies through the browser instead, so you can view, copy and change those too.
+Cookies work like any other entry: view, copy or change them, including http-only ones.
 
 If cookies on `example.com` and `app.example.com` share a name, fill in the **Domain** field to choose which one you mean. It's optional: leave it empty and the entry works on any site.
 
