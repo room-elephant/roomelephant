@@ -35,8 +35,7 @@ features:
     text: Rides out IP service and Cloudflare outages, and puts back records that someone changed by hand.
   - title: Keeps your secrets
     text: Scoped API tokens, secrets read from files, and never running as root.
-featured: true
-order: 3
+order: 4
 tags: [java, dns, cloudflare, dns-updater, self-hosting]
 ---
 

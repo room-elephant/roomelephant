@@ -54,11 +54,19 @@ const imageAlt = Astro.props.image ? Astro.props.imageAlt : `The ${SITE_TITLE} l
 {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 <meta name="twitter:card" content="summary_large_image" />
 
-<!-- Set the colour theme before first paint to avoid a flash. -->
+<!--
+	Set the colour theme before first paint to avoid a flash. It follows the system.
+	The header button saves the opposite theme, which lasts until the system theme matches it.
+-->
 <script is:inline>
 	(() => {
-		const saved = localStorage.getItem('theme');
-		const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-		document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+		const system = matchMedia('(prefers-color-scheme: dark)');
+		const apply = () => {
+			const theme = system.matches ? 'dark' : 'light';
+			if (localStorage.getItem('theme') === theme) localStorage.removeItem('theme');
+			document.documentElement.dataset.theme = localStorage.getItem('theme') ?? theme;
+		};
+		apply();
+		system.addEventListener('change', apply);
 	})();
 </script>
