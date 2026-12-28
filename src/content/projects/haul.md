@@ -58,12 +58,13 @@ There is nothing to install, and GitHub Actions and Pages are free for public re
 
 Each project in `projects.json` has a key, which names its badge (`pluck` becomes `pluck.svg`), and these fields:
 
-| Field       | Description                                                                             |
-|-------------|-----------------------------------------------------------------------------------------|
-| `name`      | The name shown on the page.                                                             |
-| `dockerHub` | The image on Docker Hub, such as `roomelephant/pluck`.                                  |
-| `ghcr`      | The path of the package's page on GitHub, such as `room-elephant/pluck/pkgs/container/pluck`. |
-| `link`      | Where a click on the badge goes. Leave it out for just an image.                        |
+| Field       | Description                                                                                                                                             |
+|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `name`      | The name shown on the page.                                                                                                                             |
+| `dockerHub` | The image on Docker Hub, such as `roomelephant/pluck`.                                                                                                  |
+| `ghcr`      | The path of the package's page on GitHub, such as `room-elephant/pluck/pkgs/container/pluck`.                                                           |
+| `link`      | Where a click on the badge goes. Leave it out for just an image.                                                                                        |
+| `badge`     | How the badge looks, such as `{ "color": "orange", "style": "flat-square" }`. Takes any option of [Shields.io](https://shields.io/badges/static-badge). |
 
 A project needs a `name` and at least one of `dockerHub` and `ghcr`. Haul checks the file before it does anything else, and tells you what to fix.
 
