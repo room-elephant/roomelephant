@@ -18,6 +18,9 @@ export const SOCIAL = {
 	github: 'https://github.com/Room-Elephant',
 };
 
+/** The site's token for Cloudflare Web Analytics. It's public: every page carries it. */
+export const WEB_ANALYTICS_TOKEN = '444aa7922b284a38972f3718dbbf7030';
+
 /**
  * Comments via giscus (GitHub Discussions). Comments stay hidden until this is filled in.
  * Get the values at https://giscus.app after enabling Discussions on the repository.

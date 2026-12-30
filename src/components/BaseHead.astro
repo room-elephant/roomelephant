@@ -3,7 +3,7 @@ import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import { Font } from 'astro:assets';
 import defaultImage from '../assets/social-default.png';
-import { SITE_HEADLINE, SITE_TITLE } from '../consts';
+import { SITE_HEADLINE, SITE_TITLE, WEB_ANALYTICS_TOKEN } from '../consts';
 
 export interface Props {
 	title: string;
@@ -70,3 +70,15 @@ const imageAlt = Astro.props.image ? Astro.props.imageAlt : `The ${SITE_TITLE} l
 		system.addEventListener('change', apply);
 	})();
 </script>
+
+<!-- The site isn't proxied through Cloudflare, so Cloudflare can't add this script itself. -->
+{
+	import.meta.env.PROD && (
+		<script
+			is:inline
+			type="module"
+			src="https://static.cloudflareinsights.com/beacon.min.js"
+			data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })}
+		/>
+	)
+}
