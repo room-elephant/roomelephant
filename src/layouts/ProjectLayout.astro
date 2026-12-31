@@ -5,6 +5,7 @@ import Comments from '../components/Comments.astro';
 import JsonLd from '../components/JsonLd.astro';
 import FactSheet, { type Fact } from '../components/FactSheet.astro';
 import PostItem from '../components/PostItem.astro';
+import ProjectTabs from '../components/ProjectTabs.astro';
 import Slideshow from '../components/Slideshow.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
@@ -87,6 +88,7 @@ const breadcrumbs = {
 <BaseLayout title={data.title} seoTitle={data.seoTitle} description={data.description} {...social}>
 	<JsonLd slot="head" data={app} />
 	<JsonLd slot="head" data={breadcrumbs} />
+	<ProjectTabs projectId={project.id} title={data.title} />
 	<article class="container">
 		<header class:list={['hero', { split: hasVisual }]}>
 			<div class="pitch">

@@ -5,6 +5,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import { GUIDE_IMAGE_HOST } from './src/lib/guides';
 import { responsiveImages } from './src/lib/images';
 
 /**
@@ -43,6 +44,7 @@ export default defineConfig({
 	site: 'https://roomelephant.com',
 	// The whole stylesheet is about 2 KB compressed, so a separate request costs more than it saves.
 	build: { inlineStylesheets: 'always' },
+	image: { domains: [GUIDE_IMAGE_HOST] },
 	integrations: [mdx(), sitemap({ filter: isIndexed })],
 	fonts: [
 		latinFont('Gabarito', 'gabarito', '--font-display', '400 900', ['system-ui', '-apple-system', 'sans-serif']),

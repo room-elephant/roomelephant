@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { githubGuides } from './lib/guides';
 
 const blog = defineCollection({
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
@@ -72,4 +73,24 @@ const projects = defineCollection({
 			.refine((p) => !p.socialImage || p.socialImageAlt, { path: ['socialImageAlt'], message: 'Describe the social image' }),
 });
 
-export const collections = { blog, projects };
+/** User guides, shown at /projects/<project>/docs/. They stay in the projects' repositories and are fetched at build time. */
+const guides = defineCollection({
+	loader: githubGuides([
+		{
+			project: 'porthole',
+			repo: 'Room-Elephant/porthole',
+			path: 'docs/USING_PORTHOLE.md',
+			seoTitle: 'Porthole docs: Docker hosts, Traefik links and updates',
+			description: 'Every setting, how links and updates are found, and what the dashboard can do.',
+		},
+	]),
+	schema: z.object({
+		title: z.string(),
+		seoTitle: z.string(),
+		description: z.string(),
+		/** The guide on GitHub. */
+		url: z.url(),
+	}),
+});
+
+export const collections = { blog, projects, guides };

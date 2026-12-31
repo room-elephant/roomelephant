@@ -2,6 +2,7 @@ import { type CollectionEntry, getCollection } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
 export type Project = CollectionEntry<'projects'>;
+export type Guide = CollectionEntry<'guides'>;
 
 /** Published posts, newest first. Drafts are included only in `astro dev`. */
 export async function getPosts(): Promise<Post[]> {
@@ -19,6 +20,11 @@ export async function getProjects(): Promise<Project[]> {
 
 export function postsForProject(posts: Post[], projectId: string): Post[] {
 	return posts.filter((p) => p.data.project?.id === projectId);
+}
+
+/** The project's user guide, if it has one. */
+export async function getGuide(projectId: string): Promise<Guide | undefined> {
+	return (await getCollection('guides')).find((g) => g.id === projectId);
 }
 
 export function readingTime(body: string | undefined): number {
