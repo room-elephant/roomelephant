@@ -67,6 +67,14 @@ tags: [java, dns]
 ---
 ```
 
+### Docs
+
+A project with a user guide in its repository can show it at `/projects/<project>/docs/`. Add the guide to `guides` in `src/content.config.ts`; both pages then get Overview and Docs tabs, and the guide is included in the site search. The guide itself stays in the project's repository and is fetched from its default branch at build time, so changes appear here at the next deploy. It must start with a `# ` title. Its list of contents and its "← Back" link are left out, and relative links point to GitHub.
+
+If a guide can't be fetched, the build uses the copy from an earlier build, and fails if there is none.
+
+### Figures
+
 GitHub figures come from the public API without a token (60 requests an hour). Docker pulls come from [Haul](https://haul.roomelephant.com/). If a request fails, the build carries on without them. The site also deploys every Monday to refresh these figures.
 
 ## Search engines

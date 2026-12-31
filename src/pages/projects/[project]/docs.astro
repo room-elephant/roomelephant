@@ -1,0 +1,150 @@
+---
+import { getImage, inferRemoteSize } from 'astro:assets';
+import { render } from 'astro:content';
+import JsonLd from '../../../components/JsonLd.astro';
+import ProjectTabs from '../../../components/ProjectTabs.astro';
+import TableOfContents from '../../../components/TableOfContents.astro';
+import { SITE_TITLE } from '../../../consts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getGuide, getProjects, type Guide, type Project } from '../../../lib/content';
+
+export async function getStaticPaths() {
+	const projects = await getProjects();
+	const pages = await Promise.all(projects.map(async (project) => ({ project, guide: await getGuide(project.id) })));
+	return pages.filter((p) => p.guide).map((props) => ({ params: { project: props.project.id }, props }));
+}
+
+const { project, guide } = Astro.props as { project: Project; guide: Guide };
+const { headings } = await render(guide);
+
+// Astro doesn't optimise pictures in content from other sites, so do it here. A picture's own width is kept.
+let html = guide.rendered!.html;
+for (const [tag, src, alt, width] of html.matchAll(/<img src="([^"]+)" alt="([^"]*)"(?: width="(\d+)")?>/g)) {
+	const { width: fullWidth, height: fullHeight } = await inferRemoteSize(src);
+	const shown = Math.min(Number(width ?? fullWidth), 870);
+	const height = Math.round((shown * fullHeight) / fullWidth);
+	const image = await getImage({ src, width: shown, height, densities: [1, 2] });
+	html = html.replace(tag, () => `<img src="${image.src}" srcset="${image.srcSet.attribute}" alt="${alt}" width="${shown}" height="${height}" loading="lazy" decoding="async">`);
+}
+
+const { title, seoTitle, description, url } = guide.data;
+
+const social = project.data.socialImage && { image: project.data.socialImage, imageAlt: project.data.socialImageAlt };
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const breadcrumbs = {
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: SITE_TITLE, item: absolute('/') },
+		{ '@type': 'ListItem', position: 2, name: 'Projects', item: absolute('/projects/') },
+		{ '@type': 'ListItem', position: 3, name: project.data.title, item: absolute(`/projects/${project.id}/`) },
+		{ '@type': 'ListItem', position: 4, name: 'Docs', item: absolute(`/projects/${project.id}/docs/`) },
+	],
+};
+---
+
+<BaseLayout title={title} seoTitle={seoTitle} description={description} {...social}>
+	<JsonLd slot="head" data={breadcrumbs} />
+	<ProjectTabs projectId={project.id} title={project.data.title} />
+	<article class="container page">
+		<header class="head">
+			<h1>{title}</h1>
+			<p class="dek">{description}</p>
+			<p class="meta">Follows development, so it may be ahead of the latest release. <a href={url}>View this page on GitHub</a></p>
+		</header>
+
+		<details class="contents">
+			<summary>On this page</summary>
+			<ol>
+				{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+			</ol>
+		</details>
+
+		<div class="prose" set:html={html} />
+
+		<aside>
+			<div class="sticky"><TableOfContents headings={headings} /></div>
+		</aside>
+	</article>
+</BaseLayout>
+
+<style>
+	/* Two columns from the top: title and guide on the left, table of contents on the right. */
+	.page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 240px;
+		grid-template-rows: auto 1fr;
+		grid-template-areas: 'head side' 'body side';
+		column-gap: 48px;
+	}
+	.head {
+		grid-area: head;
+		padding: 36px 0 32px;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(32px, 4.5vw, 46px);
+		line-height: 1.07;
+		letter-spacing: -0.02em;
+	}
+	.dek {
+		margin: 16px 0 12px;
+		font-size: 18px;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.meta {
+		margin: 0;
+	}
+	.prose {
+		grid-area: body;
+	}
+	aside {
+		grid-area: side;
+		padding-top: 36px;
+		min-width: 0;
+	}
+	/* Guides have more headings than fit on the screen, so the list scrolls by itself. */
+	.sticky {
+		position: sticky;
+		top: 24px;
+		max-height: calc(100vh - 48px);
+		overflow-y: auto;
+	}
+	.contents {
+		display: none;
+	}
+	@media (max-width: 911px) {
+		/* Stacked, with the main sections in a list that opens above the guide. */
+		.page {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto;
+			grid-template-areas: 'head' 'contents' 'body';
+		}
+		aside {
+			display: none;
+		}
+		.contents {
+			display: block;
+			grid-area: contents;
+			margin-bottom: 32px;
+			padding: 12px 18px;
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+		}
+		.contents summary {
+			font-weight: 600;
+			color: var(--ink);
+			cursor: pointer;
+		}
+		.contents ol {
+			list-style: none;
+			margin: 8px 0 0;
+			padding: 0;
+		}
+		.contents a {
+			display: block;
+			padding: 8px 0;
+			text-decoration: none;
+		}
+	}
+</style>

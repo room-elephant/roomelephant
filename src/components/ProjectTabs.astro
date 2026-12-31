@@ -1,0 +1,62 @@
+---
+/** Switches between a project's pages. Shown only for projects with a user guide. */
+import { getGuide } from '../lib/content';
+
+interface Props {
+	projectId: string;
+	/** The project's name, for screen readers. */
+	title: string;
+}
+const { projectId, title } = Astro.props;
+const guide = await getGuide(projectId);
+const overview = `/projects/${projectId}/`;
+const tabs = [
+	{ href: overview, label: 'Overview' },
+	{ href: `${overview}docs/`, label: 'Docs' },
+];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+{
+	guide && (
+		<nav class="container" aria-label={title}>
+			<ul>
+				{tabs.map((t) => (
+					<li>
+						<a href={t.href} aria-current={t.href === path ? 'page' : undefined}>
+							{t.label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}
+
+<style>
+	ul {
+		list-style: none;
+		display: flex;
+		gap: 24px;
+		margin: 0;
+		padding: 0;
+		border-bottom: 1px solid var(--line);
+		font-size: 14px;
+	}
+	a {
+		display: block;
+		margin-bottom: -1px;
+		padding: 11px 0;
+		border-bottom: 2px solid transparent;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	a:hover {
+		color: var(--ink);
+	}
+	a[aria-current='page'] {
+		border-bottom-color: var(--accent);
+		color: var(--ink);
+		font-weight: 600;
+	}
+</style>

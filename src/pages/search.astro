@@ -2,12 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Search" description="Search posts and projects." noindex>
+<BaseLayout title="Search" description="Search posts, projects and docs." noindex>
 	<div class="container">
 		<h1>Search</h1>
 		<form role="search" onsubmit="return false">
-			<label for="q" class="sr-only">Search posts and projects</label>
-			<input id="q" type="search" placeholder="Search posts and projects…" autocomplete="off" autofocus />
+			<label for="q" class="sr-only">Search posts, projects and docs</label>
+			<input id="q" type="search" placeholder="Search posts, projects and docs…" autocomplete="off" autofocus />
 		</form>
 		<p id="status" class="meta" aria-live="polite"></p>
 		<ol id="results"></ol>
