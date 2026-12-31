@@ -5,8 +5,10 @@ updates:
     schedule:
       interval: monthly
     groups:
+      # Major versions get their own PRs, so one that fails doesn't block the rest.
       npm:
         patterns: ["*"]
+        update-types: [minor, patch]
     ignore:
       # @astrojs/check only supports TypeScript 5 and 6.
       - dependency-name: typescript
